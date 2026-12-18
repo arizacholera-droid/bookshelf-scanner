@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我的書櫃</title>
+<meta name="description" content="用手機鏡頭掃書背條碼，建立自己的藏書目錄。">
+<meta name="theme-color" content="#2546f0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="我的書櫃">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#161616,#f1efe9);--mute:light-dark(#5f5f5f,#a9a6a0);--line:light-dark(#e4e2dd,#2c2b29);--card:light-dark(#f4f3ef,#1d1c1a);--acc:#2546f0;--ok:#0f7b6c;--warn:#c2410c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang TC","Noto Sans TC","Heiti TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 0 max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(14px,env(safe-area-inset-top,0px)) 0 10px}
+h1{font:900 28px/1.1 "Songti TC","Noto Serif TC",serif;margin:0}
+.count{color:var(--mute);font-size:14px;margin:2px 0 0}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.small{min-height:36px;padding:0 10px;font-size:14px}
+
+/* 相機 */
+.cam{position:relative;background:#000;border-radius:18px;overflow:hidden;aspect-ratio:4/3;max-height:52vh;width:100%}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.aim{position:absolute;left:12%;right:12%;top:32%;bottom:32%;border:3px solid rgba(255,255,255,.9);border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.35);transition:border-color .15s}
+.aim.hit{border-color:#3ee08f}
+.camtip{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-size:15px;text-shadow:0 1px 3px rgba(0,0,0,.8);padding:0 12px}
+.camoff{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:#fff;background:linear-gradient(160deg,#2546f0,#14278f)}
+.camoff h2{margin:0 0 6px;font-size:22px}
+.camoff p{margin:0 0 16px;opacity:.9;font-size:15px}
+.camoff .btn{background:#fff;color:#111;border:0;min-height:56px;padding:0 28px;font-size:18px;border-radius:14px}
+.camtools{position:absolute;top:10px;right:10px;display:flex;gap:8px}
+.camtools button{min-height:40px;padding:0 12px;border-radius:99px;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:14px}
+.under{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 0;flex-wrap:wrap}
+.link{background:none;border:0;color:var(--acc);font-weight:600;padding:8px 0;min-height:44px}
+
+/* 剛掃到 */
+.last{margin:12px 0 0;border-radius:16px;padding:14px;background:var(--card);border:1px solid var(--line);display:none}
+.last.on{display:block}
+.last .hd{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start}
+.last h3{margin:0;font:700 18px/1.3 "Songti TC","Noto Serif TC",serif}
+.meta{color:var(--mute);font-size:14px;margin:2px 0}
+.state{font-weight:700;font-size:14px;margin:0 0 4px}
+.state.ok{color:var(--ok)}.state.warn{color:var(--warn)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+form.bib{display:grid;gap:10px;margin-top:12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input[type=text],input[type=search],select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 12px;font-size:16px;width:100%}
+textarea{min-height:64px;resize:vertical}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.check{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:16px;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--acc)}
+
+/* 書架 */
+.shelfhead{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:26px 0 12px}
+.shelfhead h2{margin:0;font:700 22px/1.2 "Songti TC","Noto Serif TC",serif}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:36px;border-radius:99px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px 12px;padding:4px 0 24px}
+.book{border:0;background:none;padding:0;text-align:start;display:grid;gap:6px}
+.cover{aspect-ratio:2/3;border-radius:3px 8px 8px 3px;padding:10px 8px 8px 14px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.08),0 6px 14px -8px rgba(0,0,0,.45)}
+.cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:rgba(0,0,0,.18)}
+.cover b{font:900 14px/1.25 "Songti TC","Noto Serif TC",serif;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+.cover i{font-style:normal;font-size:12px;opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cover.todo{background:repeating-linear-gradient(135deg,var(--card) 0 10px,var(--bg) 10px 20px)!important;color:var(--mute)!important;border:2px dashed var(--line)}
+.tag{position:absolute;right:5px;bottom:5px;font-size:11px;font-weight:700;background:rgba(255,255,255,.92);color:#111;border-radius:99px;padding:1px 7px}
+.book small{font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:24px;text-align:center;color:var(--mute);grid-column:1/-1}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:18px;display:grid;gap:12px}
+.dlg h3{margin:0;font:700 20px/1.3 "Songti TC","Noto Serif TC",serif}
+.note{font-size:13px;color:var(--mute);margin:0}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100vw - 32px);z-index:9}
+.toast.on{opacity:1}
+footer{color:var(--mute);font-size:13px;padding:12px 0 32px;border-top:1px solid var(--line)}
+footer p{margin:6px 0}
+.mini{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.toast,.aim{transition:none}}
+@media(max-width:400px){.g2{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><h1>我的書櫃</h1><p class="count" id="count">讀取中…</p></div>
+ <button class="btn small" id="menuBtn" type="button">匯出／備份</button>
+</header>
+
+<section class="cam" id="cam" aria-label="條碼掃描">
+ <video id="video" playsinline muted autoplay></video>
+ <div class="aim" id="aim" hidden></div>
+ <div class="camtip" id="camtip" hidden>把書背的條碼放進框裡</div>
+ <div class="camtools" id="camtools" hidden><button type="button" id="torchBtn" hidden>手電筒</button><button type="button" id="stopBtn">暫停</button></div>
+ <div class="camoff" id="camoff">
+  <div><h2>掃條碼，建書櫃</h2><p>鏡頭對準書背的條碼，對到就會「嗶」一聲自動加入。不會拍照、不會存任何照片。</p>
+  <button class="btn" id="startBtn" type="button">開始掃描</button>
+  <p id="camErr" style="margin:14px 0 0;font-size:14px"></p></div>
+ </div>
+</section>
+<div class="under">
+ <button class="link" id="typeBtn" type="button">條碼讀不到？輸入 ISBN</button>
+</div>
+<form class="bib" id="isbnForm" hidden><div class="row" style="margin:0"><input type="text" id="isbnInput" inputmode="numeric" autocomplete="off" placeholder="書背條碼下的 13 碼數字" aria-label="ISBN" style="flex:1"><button class="btn pri" type="submit">查詢</button></div></form>
+
+<section class="last" id="last" aria-live="polite"></section>
+
+<div class="shelfhead">
+ <h2>書架</h2>
+ <div class="chips"><button class="chip" type="button" id="todoChip" aria-pressed="false" hidden></button></div>
+</div>
+<input type="search" id="q" placeholder="搜尋書名、作者、譯者、ISBN、位置" aria-label="搜尋書架">
+<div class="shelf" id="shelf" style="margin-top:12px"></div>
+
+<footer>
+ <p>書目取自國家圖書館「臺灣出版新書預告書訊」開放資料（<span id="months">2024 年起</span>，政府資料開放授權條款第 1 版）。這份資料只有 2024 年以後申請 ISBN 的書，更早的書請自己補書名。</p>
+ <p>你的書櫃只存在這支手機的瀏覽器裡，不會上傳。iPhone 請用 Safari「分享 → 加入主畫面」，並不時「匯出／備份」，以免資料被系統清掉。</p>
+</footer>
+</div>
+
+<dialog id="editDlg"><form class="dlg" id="editForm" method="dialog">
+ <h3 id="eHead">編輯</h3>
+ <label>書名<input type="text" id="eTitle"></label>
+ <label>作者、譯者（例：村上春樹著; 賴明珠譯）<input type="text" id="eAuthor"></label>
+ <div class="g2"><label>出版社<input type="text" id="ePub"></label><label>出版年月（例：2019-05）<input type="text" id="eDate"></label></div>
+ <div class="g2">
+  <label>書況<select id="eCond"><option>全新</option><option>良好</option><option>有劃線</option><option>有破損</option></select></label>
+  <label>放在哪裡<input type="text" id="eLoc" placeholder="例：客廳第二層"></label>
+ </div>
+ <label class="check"><input type="checkbox" id="eLend"> 可以借人</label>
+ <label>備註<textarea id="eNote"></textarea></label>
+ <p class="note" id="eMeta"></p>
+ <div class="row"><button class="btn pri" type="submit" value="save">儲存</button><button class="btn" type="submit" value="cancel">取消</button><button class="btn ghost" id="eDel" type="button" style="color:var(--warn);margin-left:auto">從書櫃移除</button></div>
+</form></dialog>
+
+<dialog id="menuDlg"><form class="dlg" method="dialog">
+ <h3>匯出／備份</h3>
+ <p class="note">書櫃只存在這支手機上。換手機、或怕資料不見，就匯出一份 CSV 存到「檔案」或傳給自己；之後可以再匯入。</p>
+ <div class="row"><button class="btn pri" type="button" id="exportBtn">匯出 CSV</button><label class="btn" style="position:relative">匯入 CSV<input type="file" id="importFile" accept=".csv,text/csv" style="position:absolute;inset:0;opacity:0"></label></div>
+ <p class="note" id="importMsg"></p>
+ <div class="row"><button class="btn" type="submit">關閉</button></div>
+</form></dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="vendor/barcode-detector-3.2.4.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = 'shelf.v1';
+let books = [], editing = null, onlyTodo = false;
+
+const toast = (t, ms = 2400) => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), ms); };
+
+// ---------- ISBN ----------
+function to13(s) {
+  s = String(s || '').toUpperCase().replace(/[^0-9X]/g, '');
+  const ok13 = x => { let u = 0; for (let i = 0; i < 12; i++) u += +x[i] * (i % 2 ? 3 : 1); return (10 - u % 10) % 10 === +x[12]; };
+  if (s.length === 10) {
+    let t = 0; for (let i = 0; i < 10; i++) t += (10 - i) * (s[i] === 'X' ? 10 : +s[i]);
+    if (t % 11) return null;
+    const b = '978' + s.slice(0, 9); let u = 0; for (let i = 0; i < 12; i++) u += +b[i] * (i % 2 ? 3 : 1);
+    return b + ((10 - u % 10) % 10);
+  }
+  if (/^97[89]\d{10}$/.test(s) && ok13(s)) return s;
+  return null;
+}
+const fmtDate = d => { const m = /^(\d{4})-(\d{2})/.exec(d || ''); return m ? `${m[1]} 年 ${+m[2]} 月` : (d || ''); };
+const isTW = i => /^978(957|986|626)/.test(i || '');
+const shortAuthor = a => (a || '').split(/[;；]/)[0].trim();
+
+// ---------- 國圖書目 ----------
+const shards = {};
+async function lookup(isbn) {
+  const k = isbn.slice(-3, -1);
+  if (!shards[k]) shards[k] = fetch(`data/ncl_${k}.json`).then(r => r.ok ? r.json() : {}).catch(() => { delete shards[k]; return null; });
+  const all = await shards[k];
+  if (all === null) throw new Error('offline');
+  const r = all[isbn];
+  if (!r) return null;
+  const [title, author, publisher, edition, date] = r;
+  return { title, author, publisher, edition, date, source: 'ncl' };
+}
+
+// ---------- 儲存 ----------
+function load() { try { books = JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) { books = []; } }
+function persist() { try { localStorage.setItem(LS, JSON.stringify(books)); } catch (e) { toast('儲存失敗：手機空間可能不足'); } }
+const newId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function addBook(isbn, rec) {
+  const b = { id: newId(), isbn, title: rec?.title || '', author: rec?.author || '', publisher: rec?.publisher || '', date: rec?.date || '', edition: rec?.edition || '', source: rec?.source || 'manual', condition: '良好', location: '', lendable: false, note: '', addedAt: Date.now() };
+  books.unshift(b); persist(); render(); return b;
+}
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+// ---------- 封面 ----------
+function coverHTML(b) {
+  if (!b.title) return `<div class="cover todo"><b>待補書名</b><i>${esc(b.isbn)}</i></div>`;
+  const pal = ['#2546f0', '#d9381e', '#0f7b6c', '#f2b705', '#7a3cff', '#e85d9b', '#6b3e26', '#0aa0d6', '#c97a00', '#3f6b2a', '#a3123a', '#2f4858'];
+  let h = 2166136261; for (const ch of (b.isbn || '') + b.title) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0;
+  const bg = pal[h % pal.length], fg = ['#f2b705', '#0aa0d6'].includes(bg) ? '#111' : '#fff';
+  return `<div class="cover" style="background:${bg};color:${fg}"><b>${esc(b.title)}</b><i>${esc(shortAuthor(b.author))}</i>${b.lendable ? '<span class="tag">可借</span>' : ''}</div>`;
+}
+
+// ---------- 掃到一本書 ----------
+let lastCode = '', lastAt = 0, handling = false;
+async function onIsbn(isbn, fromCamera) {
+  if (handling) return;
+  const now = Date.now();
+  if (fromCamera && isbn === lastCode && now - lastAt < 4000) return;
+  lastCode = isbn; lastAt = now; handling = true;
+  if (fromCamera) feedback();
+  try {
+    const have = books.filter(b => b.isbn === isbn);
+    if (have.length) { showDup(isbn, have[0]); return; }
+    let rec = null;
+    try { rec = await lookup(isbn); } catch (e) { showLast(`<p class="state warn">連不上網路，查不到書目</p><p class="meta">ISBN ${esc(isbn)}</p><div class="row"><button class="btn pri" type="button" id="todoBtn">先存 ISBN，之後再補</button></div>`); $('todoBtn').onclick = () => { const b = addBook(isbn, null); showAdded(b); }; return; }
+    if (rec) { const b = addBook(isbn, rec); showAdded(b); }
+    else showMissing(isbn);
+  } finally { handling = false; }
+}
+
+function showLast(html) { const e = $('last'); e.innerHTML = html; e.classList.add('on'); }
+function hideLast() { $('last').classList.remove('on'); $('last').innerHTML = ''; }
+
+function showAdded(b) {
+  showLast(`<div class="hd"><div class="mini">${coverHTML(b)}</div><div>
+    <p class="state ok">✓ 已加入書櫃</p>
+    <h3>${esc(b.title || '待補書名')}</h3>
+    <p class="meta">${esc(b.author)}</p>
+    <p class="meta">${esc([b.publisher, fmtDate(b.date)].filter(Boolean).join('・'))}</p>
+    <p class="meta">ISBN ${esc(b.isbn)}</p></div></div>
+    <div class="row"><button class="btn small" type="button" id="undoBtn">不對，取消這本</button><button class="btn small" type="button" id="moreBtn">補書況、位置</button></div>`);
+  $('undoBtn').onclick = () => { books = books.filter(x => x.id !== b.id); persist(); render(); hideLast(); lastCode = ''; toast('已取消'); };
+  $('moreBtn').onclick = () => openEdit(b);
+}
+
+function showDup(isbn, b) {
+  showLast(`<div class="hd"><div class="mini">${coverHTML(b)}</div><div>
+    <p class="state warn">書櫃裡已經有這本</p>
+    <h3>${esc(b.title || '待補書名')}</h3><p class="meta">ISBN ${esc(isbn)}</p></div></div>
+    <div class="row"><button class="btn small" type="button" id="againBtn">我有第二本，再加一本</button></div>`);
+  $('againBtn').onclick = () => { const c = addBook(isbn, b); showAdded(c); };
+}
+
+function showMissing(isbn) {
+  showLast(`<p class="state warn">資料庫裡沒有這本</p>
+   <p class="meta">ISBN ${esc(isbn)}。${isTW(isbn) ? '台灣出版的書，多半是 2024 年以前出版的。' : '不是台灣的 ISBN（外文書、簡體書或港版書）。'}</p>
+   <form class="bib" id="missForm">
+    <label>書名<input type="text" id="mTitle" placeholder="照書封抄書名"></label>
+    <div class="g2"><label>作者<input type="text" id="mAuthor"></label><label>出版社<input type="text" id="mPub"></label></div>
+    <div class="row" style="margin:0"><button class="btn pri" type="submit">存起來</button><button class="btn" type="button" id="laterBtn">先存 ISBN，之後再補</button></div>
+   </form>`);
+  $('laterBtn').onclick = () => { const b = addBook(isbn, null); showAdded(b); };
+  $('missForm').onsubmit = e => {
+    e.preventDefault();
+    const rec = { title: $('mTitle').value.trim(), author: $('mAuthor').value.trim(), publisher: $('mPub').value.trim(), source: 'manual' };
+    const b = addBook(isbn, rec.title ? rec : null); showAdded(b);
+  };
+}
+
+// ---------- 嗶聲 ----------
+let actx = null;
+function feedback() {
+  try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
+  try {
+    if (!actx) return;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = 1500; g.gain.value = 0.12; o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + 0.09);
+  } catch (e) {}
+  $('aim').classList.add('hit'); setTimeout(() => $('aim').classList.remove('hit'), 500);
+}
+
+// ---------- 相機 ----------
+let stream = null, detector = null, running = false, busy = false;
+async function makeDetector() {
+  if ('BarcodeDetector' in window) {
+    try { const f = await BarcodeDetector.getSupportedFormats(); if (f.includes('ean_13')) return new BarcodeDetector({ formats: ['ean_13'] }); } catch (e) {}
+  }
+  BarcodeDetectionAPI.setZXingModuleOverrides({ locateFile: (p, pre) => p.endsWith('.wasm') ? 'vendor/zxing_reader-3.1.7.wasm' : pre + p });
+  return new BarcodeDetectionAPI.BarcodeDetector({ formats: ['ean_13'] });
+}
+async function startCam() {
+  $('camErr').textContent = '';
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume && actx.resume(); } catch (e) {}
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('camErr').textContent = '這個瀏覽器不能開相機。iPhone 請用 Safari 打開這個網址。'; return; }
+  try {
+    $('startBtn').textContent = '開啟中…';
+    detector = detector || await makeDetector();
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    const v = $('video'); v.srcObject = stream; await v.play();
+    $('camoff').hidden = true; $('aim').hidden = false; $('camtip').hidden = false; $('camtools').hidden = false;
+    const track = stream.getVideoTracks()[0];
+    try { const caps = track.getCapabilities ? track.getCapabilities() : {}; $('torchBtn').hidden = !caps.torch; if (caps.focusMode && caps.focusMode.includes('continuous')) track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {}); } catch (e) {}
+    running = true; tick();
+  } catch (e) {
+    $('camErr').textContent = e && e.name === 'NotAllowedError' ? '沒有相機權限。請到「設定 → Safari → 相機」改成「允許」，或點網址列左邊的「大小」圖示 → 網站設定 → 相機。' : '相機打不開，請重新整理再試一次。';
+  } finally { $('startBtn').textContent = '開始掃描'; }
+}
+function stopCam() {
+  running = false;
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null; $('video').srcObject = null;
+  $('camoff').hidden = false; $('aim').hidden = true; $('camtip').hidden = true; $('camtools').hidden = true;
+}
+async function tick() {
+  if (!running) return;
+  const v = $('video');
+  if (!busy && v.readyState >= 2) {
+    busy = true;
+    try {
+      const codes = await detector.detect(v);
+      for (const c of codes) { const i = to13(c.rawValue); if (i) { onIsbn(i, true); break; } }
+    } catch (e) {}
+    busy = false;
+  }
+  setTimeout(tick, 120);
+}
+$('startBtn').onclick = startCam;
+$('stopBtn').onclick = stopCam;
+let torchOn = false;
+$('torchBtn').onclick = () => { const t = stream && stream.getVideoTracks()[0]; if (!t) return; torchOn = !torchOn; t.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(() => {}); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && running) stopCam(); });
+
+// ---------- 手動輸入 ----------
+$('typeBtn').onclick = () => { $('isbnForm').hidden = !$('isbnForm').hidden; if (!$('isbnForm').hidden) $('isbnInput').focus(); };
+$('isbnForm').onsubmit = e => {
+  e.preventDefault();
+  const i = to13($('isbnInput').value);
+  if (!i) { toast('ISBN 不正確，請再檢查一次'); return; }
+  $('isbnInput').value = ''; onIsbn(i, false);
+};
+
+// ---------- 書架 ----------
+function render() {
+  const todo = books.filter(b => !b.title).length;
+  const lend = books.filter(b => b.lendable).length;
+  $('count').textContent = books.length ? `${books.length} 本書` + (lend ? `・${lend} 本可借` : '') : '還沒有書';
+  $('todoChip').hidden = !todo; $('todoChip').textContent = `待補書名 ${todo} 本`;
+  if (!todo) onlyTodo = false;
+  $('todoChip').setAttribute('aria-pressed', onlyTodo);
+  const q = $('q').value.trim().toLowerCase().replace(/-/g, '');
+  let list = onlyTodo ? books.filter(b => !b.title) : books;
+  if (q) list = list.filter(b => [b.title, b.author, b.publisher, b.isbn, b.location, b.note].join(' ').toLowerCase().includes(q));
+  $('shelf').innerHTML = list.length ? list.map(b => `<button class="book" type="button" data-id="${esc(b.id)}">${coverHTML(b)}<small>${esc(b.title ? shortAuthor(b.author) || b.publisher : '點一下補書名')}</small></button>`).join('')
+    : `<div class="empty">${books.length ? '沒有符合的書。' : '書架是空的。按上面的「開始掃描」，對準第一本書的條碼。'}</div>`;
+}
+$('shelf').onclick = e => { const el = e.target.closest('.book'); if (el) openEdit(books.find(b => b.id === el.dataset.id)); };
+$('q').oninput = render;
+$('todoChip').onclick = () => { onlyTodo = !onlyTodo; render(); };
+
+function openEdit(b) {
+  if (!b) return; editing = b;
+  $('eHead').textContent = b.title ? '編輯' : '補書名';
+  $('eTitle').value = b.title; $('eAuthor').value = b.author; $('ePub').value = b.publisher; $('eDate').value = b.date;
+  $('eCond').value = b.condition || '良好'; $('eLoc').value = b.location || ''; $('eLend').checked = !!b.lendable; $('eNote').value = b.note || '';
+  $('eMeta').textContent = `ISBN ${b.isbn}　書目來源：${b.source === 'ncl' ? '國圖開放資料' : '自己輸入'}`;
+  $('editDlg').showModal();
+}
+$('editForm').onsubmit = e => {
+  if (e.submitter && e.submitter.value === 'save' && editing) {
+    const bibChanged = $('eTitle').value.trim() !== editing.title || $('eAuthor').value.trim() !== editing.author || $('ePub').value.trim() !== editing.publisher;
+    Object.assign(editing, { title: $('eTitle').value.trim(), author: $('eAuthor').value.trim(), publisher: $('ePub').value.trim(), date: $('eDate').value.trim(), condition: $('eCond').value, location: $('eLoc').value.trim(), lendable: $('eLend').checked, note: $('eNote').value.trim() });
+    if (bibChanged && editing.source === 'ncl') editing.source = 'edited';
+    persist(); render(); toast('已儲存');
+  }
+};
+$('eDel').onclick = () => {
+  if (!editing) return;
+  if ($('eDel').dataset.armed !== '1') { $('eDel').dataset.armed = '1'; $('eDel').textContent = '再按一次確定移除'; return; }
+  const b = editing; $('editDlg').close();
+  books = books.filter(x => x.id !== b.id); persist(); render(); toast('已移除');
+};
+$('editDlg').addEventListener('close', () => { $('eDel').dataset.armed = ''; $('eDel').textContent = '從書櫃移除'; });
+
+// ---------- 匯出、匯入 ----------
+const HEAD = ['ISBN', '書名', '作者', '出版社', '出版年月', '版次', '書況', '位置', '可借', '備註', '書目來源', '加入日期'];
+const cell = v => /[",\n]/.test(String(v ?? '')) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? '');
+const ymd = t => { const x = new Date(t); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+const srcLabel = s => ({ ncl: '國圖開放資料', edited: '國圖開放資料（已修改）', manual: '自己輸入', ai: 'AI 讀版權頁（已確認）', catalog: '使用者共建書目' }[s] || s || '');
+$('menuBtn').onclick = () => { $('importMsg').textContent = ''; $('menuDlg').showModal(); };
+$('exportBtn').onclick = () => {
+  if (!books.length) { toast('書櫃是空的'); return; }
+  const csv = '﻿' + [HEAD, ...books.map(b => [b.isbn, b.title, b.author, b.publisher, b.date, b.edition, b.condition, b.location, b.lendable ? '是' : '否', b.note, srcLabel(b.source), ymd(b.addedAt)])].map(r => r.map(cell).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `我的書櫃_${ymd(Date.now())}.csv`; document.body.appendChild(a); a.click(); a.remove();
+};
+function parseCSV(t) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(f); f = ''; } else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; } else if (c !== '\r') f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+$('importFile').onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  const rows = parseCSV((await file.text()).replace(/^﻿/, ''));
+  const h = rows.shift() || []; const ix = n => h.indexOf(n);
+  if (ix('ISBN') < 0) { $('importMsg').textContent = '看不懂這個檔案：第一列要有「ISBN」欄。'; return; }
+  const key = b => b.isbn + '|' + b.title;
+  const seen = new Set(books.map(key)); let added = 0, skipped = 0;
+  for (const r of rows) {
+    const isbn = to13(r[ix('ISBN')]); if (!isbn) { skipped++; continue; }
+    const g = n => ix(n) >= 0 ? (r[ix(n)] || '').trim() : '';
+    const b = { id: newId(), isbn, title: g('書名'), author: g('作者'), publisher: g('出版社'), date: g('出版年月'), edition: g('版次'), source: g('書目來源').startsWith('國圖') ? 'ncl' : 'manual', condition: g('書況') || '良好', location: g('位置'), lendable: g('可借') === '是', note: g('備註'), addedAt: Date.parse(g('加入日期')) || Date.now() };
+    if (seen.has(key(b))) { skipped++; continue; }
+    seen.add(key(b)); books.push(b); added++;
+  }
+  books.sort((a, b) => b.addedAt - a.addedAt); persist(); render();
+  $('importMsg').textContent = `匯入 ${added} 本${skipped ? `，略過 ${skipped} 列（重複或 ISBN 不正確）` : ''}。`;
+  e.target.value = '';
+};
+
+// ---------- 啟動 ----------
+load(); render();
+fetch('data/meta.json').then(r => r.json()).then(m => { const a = m.months[0], z = m.months.at(-1); $('months').textContent = `${a.slice(0, 4)} 年 ${+a.slice(4)} 月至 ${z.slice(0, 4)} 年 ${+z.slice(4)} 月，共 ${m.count.toLocaleString()} 筆`; }).catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
