@@ -1,5 +1,5 @@
 // 離線快取：頁面與函式庫先存；書目分片用過就存。改版時把 V 加一。
-const V = 'shelf-v1';
+const V = 'shelf-v2';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'vendor/barcode-detector-3.2.4.js', 'vendor/zxing_reader-3.1.7.wasm', 'data/meta.json', 'icon-180.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

@@ -29,23 +29,30 @@ h1{font:900 28px/1.1 "Songti TC","Noto Serif TC",serif;margin:0}
 
 /* 相機 */
 .cam{position:relative;background:#000;border-radius:18px;overflow:hidden;aspect-ratio:4/3;max-height:52vh;width:100%}
+.cam.capture{aspect-ratio:3/4;max-height:74vh}
 .cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .aim{position:absolute;left:12%;right:12%;top:32%;bottom:32%;border:3px solid rgba(255,255,255,.9);border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.35);transition:border-color .15s}
 .aim.hit{border-color:#3ee08f}
+.frame23{position:absolute;left:50%;top:5%;bottom:19%;aspect-ratio:2/3;transform:translateX(-50%);border:3px solid rgba(255,255,255,.95);border-radius:6px;box-shadow:0 0 0 999px rgba(0,0,0,.3)}
 .camtip{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-size:15px;text-shadow:0 1px 3px rgba(0,0,0,.8);padding:0 12px}
+.cam.capture .camtip{bottom:auto;top:calc(81% - 26px)}
 .camoff{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:#fff;background:linear-gradient(160deg,#2546f0,#14278f)}
 .camoff h2{margin:0 0 6px;font-size:22px}
 .camoff p{margin:0 0 16px;opacity:.9;font-size:15px}
 .camoff .btn{background:#fff;color:#111;border:0;min-height:56px;padding:0 28px;font-size:18px;border-radius:14px}
 .camtools{position:absolute;top:10px;right:10px;display:flex;gap:8px}
 .camtools button{min-height:40px;padding:0 12px;border-radius:99px;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:14px}
+.shutterbar{position:absolute;left:0;right:0;bottom:12px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px}
+.shutter{width:70px;height:70px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.35)}
+.shutter:active{background:#fff}
+.shutterbar .txt{justify-self:start;min-height:44px;padding:0 16px;border-radius:99px;border:0;background:rgba(0,0,0,.55);color:#fff}
 .under{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 0;flex-wrap:wrap}
 .link{background:none;border:0;color:var(--acc);font-weight:600;padding:8px 0;min-height:44px}
 
 /* 剛掃到 */
 .last{margin:12px 0 0;border-radius:16px;padding:14px;background:var(--card);border:1px solid var(--line);display:none}
 .last.on{display:block}
-.last .hd{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start}
+.last .hd{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:start}
 .last h3{margin:0;font:700 18px/1.3 "Songti TC","Noto Serif TC",serif}
 .meta{color:var(--mute);font-size:14px;margin:2px 0}
 .state{font-weight:700;font-size:14px;margin:0 0 4px}
@@ -53,11 +60,16 @@ h1{font:900 28px/1.1 "Songti TC","Noto Serif TC",serif;margin:0}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 form.bib{display:grid;gap:10px;margin-top:12px}
 label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
-input[type=text],input[type=search],select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 12px;font-size:16px;width:100%}
+input[type=text],input[type=search],input[type=url],input[type=password],select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 12px;font-size:16px;width:100%}
 textarea{min-height:64px;resize:vertical}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .check{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:16px;min-height:44px}
 .check input{width:22px;height:22px;accent-color:var(--acc)}
+.busy{display:flex;align-items:center;gap:12px;font-weight:600}
+.spin{width:22px;height:22px;flex:none;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.pv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:start;margin-top:10px}
+.pv img{width:100%;border-radius:3px 8px 8px 3px;box-shadow:0 6px 14px -8px rgba(0,0,0,.5);display:block}
 
 /* 書架 */
 .shelfhead{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:26px 0 12px}
@@ -69,6 +81,9 @@ textarea{min-height:64px;resize:vertical}
 .book{border:0;background:none;padding:0;text-align:start;display:grid;gap:6px}
 .cover{aspect-ratio:2/3;border-radius:3px 8px 8px 3px;padding:10px 8px 8px 14px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.08),0 6px 14px -8px rgba(0,0,0,.45)}
 .cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:rgba(0,0,0,.18)}
+.cover.photo{padding:0;background:var(--card)}
+.cover.photo::before{display:none}
+.cover.photo img{width:100%;height:100%;object-fit:cover;display:block}
 .cover b{font:900 14px/1.25 "Songti TC","Noto Serif TC",serif;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
 .cover i{font-style:normal;font-size:12px;opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cover.todo{background:repeating-linear-gradient(135deg,var(--card) 0 10px,var(--bg) 10px 20px)!important;color:var(--mute)!important;border:2px dashed var(--line)}
@@ -79,13 +94,13 @@ dialog{border:0;border-radius:18px;padding:0;width:min(560px,calc(100vw - 24px))
 dialog::backdrop{background:rgba(0,0,0,.45)}
 .dlg{padding:18px;display:grid;gap:12px}
 .dlg h3{margin:0;font:700 20px/1.3 "Songti TC","Noto Serif TC",serif}
+.dlg h4{margin:8px 0 0;font-size:16px}
 .note{font-size:13px;color:var(--mute);margin:0}
 .toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100vw - 32px);z-index:9}
 .toast.on{opacity:1}
 footer{color:var(--mute);font-size:13px;padding:12px 0 32px;border-top:1px solid var(--line)}
 footer p{margin:6px 0}
-.mini{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
-@media (prefers-reduced-motion:reduce){.toast,.aim{transition:none}}
+@media (prefers-reduced-motion:reduce){.toast,.aim{transition:none}.spin{animation-duration:3s}}
 @media(max-width:400px){.g2{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -93,20 +108,23 @@ footer p{margin:6px 0}
 <div class="wrap">
 <header>
  <div><h1>我的書櫃</h1><p class="count" id="count">讀取中…</p></div>
- <button class="btn small" id="menuBtn" type="button">匯出／備份</button>
+ <button class="btn small" id="menuBtn" type="button">備份／設定</button>
 </header>
 
-<section class="cam" id="cam" aria-label="條碼掃描">
+<section class="cam" id="cam" aria-label="相機">
  <video id="video" playsinline muted autoplay></video>
  <div class="aim" id="aim" hidden></div>
+ <div class="frame23" id="frame" hidden></div>
  <div class="camtip" id="camtip" hidden>把書背的條碼放進框裡</div>
  <div class="camtools" id="camtools" hidden><button type="button" id="torchBtn" hidden>手電筒</button><button type="button" id="stopBtn">暫停</button></div>
+ <div class="shutterbar" id="shutterbar" hidden><button class="txt" type="button" id="capCancel">取消</button><button class="shutter" type="button" id="shutter" aria-label="拍照"></button><span></span></div>
  <div class="camoff" id="camoff">
-  <div><h2>掃條碼，建書櫃</h2><p>鏡頭對準書背的條碼，對到就會「嗶」一聲自動加入。不會拍照、不會存任何照片。</p>
+  <div><h2>掃條碼，建書櫃</h2><p>鏡頭對準書背的條碼，對到就會「嗶」一聲自動加入。</p>
   <button class="btn" id="startBtn" type="button">開始掃描</button>
   <p id="camErr" style="margin:14px 0 0;font-size:14px"></p></div>
  </div>
 </section>
+<input type="file" id="photoFile" accept="image/*" capture="environment" hidden>
 <div class="under">
  <button class="link" id="typeBtn" type="button">條碼讀不到？輸入 ISBN</button>
 </div>
@@ -116,19 +134,20 @@ footer p{margin:6px 0}
 
 <div class="shelfhead">
  <h2>書架</h2>
- <div class="chips"><button class="chip" type="button" id="todoChip" aria-pressed="false" hidden></button></div>
+ <div class="chips"><button class="chip" type="button" id="todoChip" aria-pressed="false" hidden></button><button class="chip" type="button" id="nocoverChip" aria-pressed="false" hidden></button></div>
 </div>
 <input type="search" id="q" placeholder="搜尋書名、作者、譯者、ISBN、位置" aria-label="搜尋書架">
 <div class="shelf" id="shelf" style="margin-top:12px"></div>
 
 <footer>
- <p>書目取自國家圖書館「臺灣出版新書預告書訊」開放資料（<span id="months">2024 年起</span>，政府資料開放授權條款第 1 版）。這份資料只有 2024 年以後申請 ISBN 的書，更早的書請自己補書名。</p>
- <p>你的書櫃只存在這支手機的瀏覽器裡，不會上傳。iPhone 請用 Safari「分享 → 加入主畫面」，並不時「匯出／備份」，以免資料被系統清掉。</p>
+ <p>書目取自國家圖書館「臺灣出版新書預告書訊」開放資料（<span id="months">2024 年起</span>，政府資料開放授權條款第 1 版）。資料庫沒有的書，可以拍版權頁或書封讓 AI 讀出書名。</p>
+ <p>你的書櫃和書封照片只存在這支手機的瀏覽器裡，不會上傳；拍照讀書目時，照片會送去 Claude 辨識，讀完即丟。iPhone 請用 Safari「分享 → 加入主畫面」，並不時「備份」。</p>
 </footer>
 </div>
 
 <dialog id="editDlg"><form class="dlg" id="editForm" method="dialog">
  <h3 id="eHead">編輯</h3>
+ <div class="pv" id="eCoverRow"><div id="eCover"></div><div class="row" style="margin:0;align-content:start"><button class="btn small" type="button" id="eShoot">拍書封</button><button class="btn small ghost" type="button" id="eNoCover" style="color:var(--warn)">移除書封</button></div></div>
  <label>書名<input type="text" id="eTitle"></label>
  <label>作者、譯者（例：村上春樹著; 賴明珠譯）<input type="text" id="eAuthor"></label>
  <div class="g2"><label>出版社<input type="text" id="ePub"></label><label>出版年月（例：2019-05）<input type="text" id="eDate"></label></div>
@@ -143,11 +162,17 @@ footer p{margin:6px 0}
 </form></dialog>
 
 <dialog id="menuDlg"><form class="dlg" method="dialog">
- <h3>匯出／備份</h3>
- <p class="note">書櫃只存在這支手機上。換手機、或怕資料不見，就匯出一份 CSV 存到「檔案」或傳給自己；之後可以再匯入。</p>
- <div class="row"><button class="btn pri" type="button" id="exportBtn">匯出 CSV</button><label class="btn" style="position:relative">匯入 CSV<input type="file" id="importFile" accept=".csv,text/csv" style="position:absolute;inset:0;opacity:0"></label></div>
+ <h3>備份／設定</h3>
+ <h4>備份</h4>
+ <p class="note">書櫃和書封只存在這支手機上。換手機、或怕資料不見，就匯出一份存到「檔案」或傳給自己；之後可以再匯入。</p>
+ <div class="row" style="margin:0"><button class="btn pri" type="button" id="exportZip">匯出備份（含書封）</button><button class="btn" type="button" id="exportCsv">只匯出書目 CSV</button><label class="btn" style="position:relative">匯入<input type="file" id="importFile" accept=".zip,.csv,application/zip,text/csv" style="position:absolute;inset:0;opacity:0"></label></div>
  <p class="note" id="importMsg"></p>
- <div class="row"><button class="btn" type="submit">關閉</button></div>
+ <h4>拍照讀書目</h4>
+ <p class="note">資料庫查不到的書，拍版權頁或書封，由 Claude 讀出書名、作者、出版社並找出書封四角。要先架好自己的轉接站，填入網址和通關碼。沒填的話，拍書封只會照框線裁切，書名要自己打。</p>
+ <label>轉接站網址<input type="url" id="sUrl" placeholder="https://….workers.dev" autocomplete="off"></label>
+ <label>通關碼<input type="password" id="sPass" autocomplete="off"></label>
+ <p class="note" id="sMsg"></p>
+ <div class="row" style="margin:0"><button class="btn" type="button" id="sSave">儲存設定</button><button class="btn" type="submit">關閉</button></div>
 </form></dialog>
 
 <div class="toast" id="toast" role="status"></div>
@@ -157,8 +182,8 @@ footer p{margin:6px 0}
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LS = 'shelf.v1';
-let books = [], editing = null, onlyTodo = false;
+const LS = 'shelf.v1', LS_READER = 'reader.v1';
+let books = [], editing = null, filter = '';
 
 const toast = (t, ms = 2400) => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), ms); };
 
@@ -192,29 +217,46 @@ async function lookup(isbn) {
   return { title, author, publisher, edition, date, source: 'ncl' };
 }
 
-// ---------- 儲存 ----------
+// ---------- 儲存：書目放 localStorage，書封放 IndexedDB ----------
 function load() { try { books = JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) { books = []; } }
 function persist() { try { localStorage.setItem(LS, JSON.stringify(books)); } catch (e) { toast('儲存失敗：手機空間可能不足'); } }
 const newId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function addBook(isbn, rec) {
-  const b = { id: newId(), isbn, title: rec?.title || '', author: rec?.author || '', publisher: rec?.publisher || '', date: rec?.date || '', edition: rec?.edition || '', source: rec?.source || 'manual', condition: '良好', location: '', lendable: false, note: '', addedAt: Date.now() };
+  const b = { id: newId(), isbn, title: rec?.title || '', author: rec?.author || '', publisher: rec?.publisher || '', date: rec?.date || '', edition: rec?.edition || '', source: rec?.source || 'manual', condition: '良好', location: '', lendable: false, note: '', hasCover: false, addedAt: Date.now() };
   books.unshift(b); persist(); render(); return b;
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
+let dbp = null;
+function db() {
+  if (!dbp) dbp = new Promise((ok, no) => { const r = indexedDB.open('shelf', 1); r.onupgradeneeded = () => r.result.createObjectStore('covers'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  return dbp;
+}
+async function idb(mode, fn) { const d = await db(); return new Promise((ok, no) => { const t = d.transaction('covers', mode); const s = t.objectStore('covers'); const r = fn(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }); }
+const coverURL = {};
+async function putCover(id, blob) { await idb('readwrite', s => s.put(blob, id)); if (coverURL[id]) URL.revokeObjectURL(coverURL[id]); coverURL[id] = URL.createObjectURL(blob); }
+async function delCover(id) { await idb('readwrite', s => s.delete(id)); if (coverURL[id]) URL.revokeObjectURL(coverURL[id]); delete coverURL[id]; }
+const getCover = id => idb('readonly', s => s.get(id));
+async function loadCovers() {
+  const ids = books.filter(b => b.hasCover).map(b => b.id);
+  for (const id of ids) { try { const bl = await getCover(id); if (bl) coverURL[id] = URL.createObjectURL(bl); } catch (e) {} }
+}
+
 // ---------- 封面 ----------
 function coverHTML(b) {
+  const tag = b.lendable ? '<span class="tag">可借</span>' : '';
+  if (b.hasCover && coverURL[b.id]) return `<div class="cover photo"><img src="${coverURL[b.id]}" alt="" loading="lazy">${tag}</div>`;
   if (!b.title) return `<div class="cover todo"><b>待補書名</b><i>${esc(b.isbn)}</i></div>`;
   const pal = ['#2546f0', '#d9381e', '#0f7b6c', '#f2b705', '#7a3cff', '#e85d9b', '#6b3e26', '#0aa0d6', '#c97a00', '#3f6b2a', '#a3123a', '#2f4858'];
   let h = 2166136261; for (const ch of (b.isbn || '') + b.title) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0;
   const bg = pal[h % pal.length], fg = ['#f2b705', '#0aa0d6'].includes(bg) ? '#111' : '#fff';
-  return `<div class="cover" style="background:${bg};color:${fg}"><b>${esc(b.title)}</b><i>${esc(shortAuthor(b.author))}</i>${b.lendable ? '<span class="tag">可借</span>' : ''}</div>`;
+  return `<div class="cover" style="background:${bg};color:${fg}"><b>${esc(b.title)}</b><i>${esc(shortAuthor(b.author))}</i>${tag}</div>`;
 }
 
 // ---------- 掃到一本書 ----------
 let lastCode = '', lastAt = 0, handling = false;
 async function onIsbn(isbn, fromCamera) {
-  if (handling) return;
+  if (handling || capturing) return;
   const now = Date.now();
   if (fromCamera && isbn === lastCode && now - lastAt < 4000) return;
   lastCode = isbn; lastAt = now; handling = true;
@@ -232,20 +274,21 @@ async function onIsbn(isbn, fromCamera) {
 function showLast(html) { const e = $('last'); e.innerHTML = html; e.classList.add('on'); }
 function hideLast() { $('last').classList.remove('on'); $('last').innerHTML = ''; }
 
-function showAdded(b) {
-  showLast(`<div class="hd"><div class="mini">${coverHTML(b)}</div><div>
-    <p class="state ok">✓ 已加入書櫃</p>
+function showAdded(b, msg = '✓ 已加入書櫃') {
+  showLast(`<div class="hd"><div>${coverHTML(b)}</div><div>
+    <p class="state ok">${esc(msg)}</p>
     <h3>${esc(b.title || '待補書名')}</h3>
     <p class="meta">${esc(b.author)}</p>
     <p class="meta">${esc([b.publisher, fmtDate(b.date)].filter(Boolean).join('・'))}</p>
     <p class="meta">ISBN ${esc(b.isbn)}</p></div></div>
-    <div class="row"><button class="btn small" type="button" id="undoBtn">不對，取消這本</button><button class="btn small" type="button" id="moreBtn">補書況、位置</button></div>`);
-  $('undoBtn').onclick = () => { books = books.filter(x => x.id !== b.id); persist(); render(); hideLast(); lastCode = ''; toast('已取消'); };
+    <div class="row"><button class="btn small" type="button" id="undoBtn">不對，取消這本</button>${b.hasCover ? '' : '<button class="btn small" type="button" id="shootBtn">拍書封</button>'}<button class="btn small" type="button" id="moreBtn">補書況、位置</button></div>`);
+  $('undoBtn').onclick = async () => { books = books.filter(x => x.id !== b.id); persist(); if (b.hasCover) await delCover(b.id); render(); hideLast(); lastCode = ''; toast('已取消'); };
   $('moreBtn').onclick = () => openEdit(b);
+  if ($('shootBtn')) $('shootBtn').onclick = () => beginCapture({ isbn: b.isbn, bookId: b.id });
 }
 
 function showDup(isbn, b) {
-  showLast(`<div class="hd"><div class="mini">${coverHTML(b)}</div><div>
+  showLast(`<div class="hd"><div>${coverHTML(b)}</div><div>
     <p class="state warn">書櫃裡已經有這本</p>
     <h3>${esc(b.title || '待補書名')}</h3><p class="meta">ISBN ${esc(isbn)}</p></div></div>
     <div class="row"><button class="btn small" type="button" id="againBtn">我有第二本，再加一本</button></div>`);
@@ -255,11 +298,15 @@ function showDup(isbn, b) {
 function showMissing(isbn) {
   showLast(`<p class="state warn">資料庫裡沒有這本</p>
    <p class="meta">ISBN ${esc(isbn)}。${isTW(isbn) ? '台灣出版的書，多半是 2024 年以前出版的。' : '不是台灣的 ISBN（外文書、簡體書或港版書）。'}</p>
+   <div class="row"><button class="btn pri" type="button" id="readBtn">拍照讀書目</button><button class="btn" type="button" id="laterBtn">先存 ISBN，之後再補</button></div>
+   <p class="note" style="margin-top:8px">拍版權頁最準（書名、作者、譯者、出版社都在上面）；沒有版權頁就拍書封。</p>
+   <details style="margin-top:8px"><summary class="meta">自己打書名</summary>
    <form class="bib" id="missForm">
     <label>書名<input type="text" id="mTitle" placeholder="照書封抄書名"></label>
     <div class="g2"><label>作者<input type="text" id="mAuthor"></label><label>出版社<input type="text" id="mPub"></label></div>
-    <div class="row" style="margin:0"><button class="btn pri" type="submit">存起來</button><button class="btn" type="button" id="laterBtn">先存 ISBN，之後再補</button></div>
-   </form>`);
+    <div class="row" style="margin:0"><button class="btn pri" type="submit">存起來</button></div>
+   </form></details>`);
+  $('readBtn').onclick = () => beginCapture({ isbn, bookId: null });
   $('laterBtn').onclick = () => { const b = addBook(isbn, null); showAdded(b); };
   $('missForm').onsubmit = e => {
     e.preventDefault();
@@ -282,7 +329,7 @@ function feedback() {
 }
 
 // ---------- 相機 ----------
-let stream = null, detector = null, running = false, busy = false;
+let stream = null, detector = null, running = false, busy = false, capturing = null;
 async function makeDetector() {
   if ('BarcodeDetector' in window) {
     try { const f = await BarcodeDetector.getSupportedFormats(); if (f.includes('ean_13')) return new BarcodeDetector({ formats: ['ean_13'] }); } catch (e) {}
@@ -290,33 +337,42 @@ async function makeDetector() {
   BarcodeDetectionAPI.setZXingModuleOverrides({ locateFile: (p, pre) => p.endsWith('.wasm') ? 'vendor/zxing_reader-3.1.7.wasm' : pre + p });
   return new BarcodeDetectionAPI.BarcodeDetector({ formats: ['ean_13'] });
 }
+function camUI() {
+  const on = !!stream, cap = !!capturing;
+  $('camoff').hidden = on; $('cam').classList.toggle('capture', on && cap);
+  $('aim').hidden = !on || cap; $('frame').hidden = !on || !cap; $('shutterbar').hidden = !on || !cap;
+  $('camtip').hidden = !on; $('camtools').hidden = !on || cap;
+  $('camtip').textContent = cap ? '把書封或版權頁放進框裡，按快門' : '把書背的條碼放進框裡';
+}
 async function startCam() {
   $('camErr').textContent = '';
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume && actx.resume(); } catch (e) {}
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('camErr').textContent = '這個瀏覽器不能開相機。iPhone 請用 Safari 打開這個網址。'; return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('camErr').textContent = '這個瀏覽器不能開相機。iPhone 請用 Safari 打開這個網址。'; return false; }
   try {
     $('startBtn').textContent = '開啟中…';
     detector = detector || await makeDetector();
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
     const v = $('video'); v.srcObject = stream; await v.play();
-    $('camoff').hidden = true; $('aim').hidden = false; $('camtip').hidden = false; $('camtools').hidden = false;
+    camUI();
     const track = stream.getVideoTracks()[0];
     try { const caps = track.getCapabilities ? track.getCapabilities() : {}; $('torchBtn').hidden = !caps.torch; if (caps.focusMode && caps.focusMode.includes('continuous')) track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {}); } catch (e) {}
-    running = true; tick();
+    if (!running) { running = true; tick(); }
+    return true;
   } catch (e) {
+    stream = null;
     $('camErr').textContent = e && e.name === 'NotAllowedError' ? '沒有相機權限。請到「設定 → Safari → 相機」改成「允許」，或點網址列左邊的「大小」圖示 → 網站設定 → 相機。' : '相機打不開，請重新整理再試一次。';
+    return false;
   } finally { $('startBtn').textContent = '開始掃描'; }
 }
 function stopCam() {
-  running = false;
+  running = false; capturing = null;
   if (stream) stream.getTracks().forEach(t => t.stop());
-  stream = null; $('video').srcObject = null;
-  $('camoff').hidden = false; $('aim').hidden = true; $('camtip').hidden = true; $('camtools').hidden = true;
+  stream = null; $('video').srcObject = null; camUI();
 }
 async function tick() {
   if (!running) return;
   const v = $('video');
-  if (!busy && v.readyState >= 2) {
+  if (!busy && !capturing && v.readyState >= 2) {
     busy = true;
     try {
       const codes = await detector.detect(v);
@@ -332,6 +388,172 @@ let torchOn = false;
 $('torchBtn').onclick = () => { const t = stream && stream.getVideoTracks()[0]; if (!t) return; torchOn = !torchOn; t.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(() => {}); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && running) stopCam(); });
 
+// ---------- 拍照：書封／版權頁 ----------
+async function beginCapture(target) {
+  capturing = target;
+  if (!stream && !(await startCam())) { capturing = null; $('photoFile').click(); photoTarget = target; return; }
+  camUI(); $('cam').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function endCapture() { capturing = null; camUI(); }
+$('capCancel').onclick = endCapture;
+let photoTarget = null;
+$('photoFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || !photoTarget) return;
+  const img = await createImageBitmap(f, { imageOrientation: 'from-image' }).catch(() => null);
+  if (!img) { toast('讀不到這張照片'); return; }
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
+  const t = photoTarget; photoTarget = null;
+  processShot(c, null, t);
+};
+$('shutter').onclick = () => {
+  const v = $('video'); if (!capturing || v.readyState < 2) return;
+  const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+  const guide = guideRect(v, $('frame'));
+  const t = capturing; endCapture(); feedback();
+  processShot(c, guide, t);
+};
+// 畫面上的框線 → 原始影像座標（video 用 object-fit:cover）
+function guideRect(v, el) {
+  const vr = v.getBoundingClientRect(), gr = el.getBoundingClientRect();
+  const s = Math.max(vr.width / v.videoWidth, vr.height / v.videoHeight);
+  const ox = (vr.width - v.videoWidth * s) / 2, oy = (vr.height - v.videoHeight * s) / 2;
+  const P = (x, y) => ({ x: (x - vr.left - ox) / s, y: (y - vr.top - oy) / s });
+  return [P(gr.left, gr.top), P(gr.right, gr.top), P(gr.right, gr.bottom), P(gr.left, gr.bottom)];
+}
+
+const reader = () => { try { return JSON.parse(localStorage.getItem(LS_READER) || '{}'); } catch (e) { return {}; } };
+function scaled(src, maxEdge) {
+  const k = Math.min(1, maxEdge / Math.max(src.width, src.height));
+  const c = document.createElement('canvas'); c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return { c, k };
+}
+const blobOf = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
+const b64 = blob => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+
+async function askClaude(src) {
+  const cfg = reader(); if (!cfg.url || !cfg.pass) return null;
+  const { c, k } = scaled(src, 1456);
+  const image = await b64(await blobOf(c, 'image/jpeg', 0.88));
+  const r = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Passcode': cfg.pass }, body: JSON.stringify({ image, media_type: 'image/jpeg', width: c.width, height: c.height }) });
+  const d = await r.json().catch(() => ({ error: '轉接站回應看不懂' }));
+  if (!r.ok) throw new Error(d.error || `轉接站錯誤 ${r.status}`);
+  if (Array.isArray(d.corners)) d.corners = d.corners.map(p => ({ x: p.x / k, y: p.y / k }));
+  return d;
+}
+
+async function processShot(src, guide, target) {
+  const cfg = reader();
+  showLast(`<div class="busy"><span class="spin"></span>${cfg.url ? '讀取中，大約 10 秒…' : '裁切書封中…'}</div>`);
+  $('last').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  let info = null, err = '';
+  try { info = await askClaude(src); } catch (e) { err = e.message || '讀取失敗'; }
+  let corners = info && info.kind === 'cover' && validQuad(info.corners, src) ? info.corners : null;
+  if (!corners && (!info || info.kind === 'cover') && guide) corners = guide;
+  if (!corners && !info) corners = [{ x: 0, y: 0 }, { x: src.width, y: 0 }, { x: src.width, y: src.height }, { x: 0, y: src.height }];
+  let cover = null;
+  if (corners) { try { cover = await normalizeCover(src, corners); } catch (e) {} }
+  showReview(target, info, cover, err);
+}
+
+function validQuad(q, src) {
+  if (!Array.isArray(q) || q.length !== 4 || q.some(p => !isFinite(p.x) || !isFinite(p.y))) return false;
+  let a = 0; for (let i = 0; i < 4; i++) { const p = q[i], n = q[(i + 1) % 4]; a += p.x * n.y - n.x * p.y; }
+  return Math.abs(a / 2) > src.width * src.height * 0.04;
+}
+
+// 透視拉正 → 高 900 像素、依實際長寬比（0.5–1.0）→ 自動白平衡 → WebP（不支援就 JPEG）
+async function normalizeCover(src, q) {
+  const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const ratio = Math.min(1, Math.max(0.5, ((d(q[0], q[1]) + d(q[3], q[2])) / 2) / ((d(q[0], q[3]) + d(q[1], q[2])) / 2)));
+  const H = 900, W = Math.round(H * ratio);
+  const M = homography([[0, 0], [W, 0], [W, H], [0, H]], q.map(p => [p.x, p.y]));
+  const sctx = src.getContext('2d'), S = sctx.getImageData(0, 0, src.width, src.height), sd = S.data, sw = src.width, sh = src.height;
+  const out = document.createElement('canvas'); out.width = W; out.height = H;
+  const octx = out.getContext('2d'), O = octx.createImageData(W, H), od = O.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const u = x + .5, v = y + .5, z = M[6] * u + M[7] * v + 1;
+    let sx = (M[0] * u + M[1] * v + M[2]) / z - .5, sy = (M[3] * u + M[4] * v + M[5]) / z - .5;
+    sx = Math.min(sw - 1.001, Math.max(0, sx)); sy = Math.min(sh - 1.001, Math.max(0, sy));
+    const x0 = sx | 0, y0 = sy | 0, fx = sx - x0, fy = sy - y0, i0 = (y0 * sw + x0) * 4, i1 = i0 + sw * 4, o = (y * W + x) * 4;
+    for (let c = 0; c < 3; c++) od[o + c] = (sd[i0 + c] * (1 - fx) + sd[i0 + 4 + c] * fx) * (1 - fy) + (sd[i1 + c] * (1 - fx) + sd[i1 + 4 + c] * fx) * fy;
+    od[o + 3] = 255;
+  }
+  whiteBalance(od);
+  octx.putImageData(O, 0, 0);
+  let blob = await blobOf(out, 'image/webp', 0.82);
+  if (!blob || blob.type !== 'image/webp') blob = await blobOf(out, 'image/jpeg', 0.85);
+  return blob;
+}
+// 解 3×3 透視矩陣：把輸出座標 (u,v) 對到照片座標 (x,y)
+function homography(from, to) {
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) {
+    const [u, v] = from[i], [x, y] = to[i];
+    A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]); b.push(x);
+    A.push([0, 0, 0, u, v, 1, -u * y, -v * y]); b.push(y);
+  }
+  for (let c = 0; c < 8; c++) {
+    let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
+    for (let r = 0; r < 8; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c]; }
+  }
+  return b.map((v, i) => v / A[i][i]);
+}
+// 每個色板各自拉到 1%–99%，再跟原圖各半混合，避免顏色過頭
+function whiteBalance(d) {
+  const n = d.length / 4, lo = [], hi = [];
+  for (let c = 0; c < 3; c++) {
+    const h = new Uint32Array(256); for (let i = c; i < d.length; i += 4) h[d[i]]++;
+    let s = 0, a = 0; while (a < 255 && (s += h[a]) < n * 0.01) a++;
+    s = 0; let z = 255; while (z > 0 && (s += h[z]) < n * 0.01) z--;
+    lo[c] = a; hi[c] = Math.max(z, a + 32);
+  }
+  for (let i = 0; i < d.length; i += 4) for (let c = 0; c < 3; c++) { const v = (d[i + c] - lo[c]) * 255 / (hi[c] - lo[c]); d[i + c] = (d[i + c] + Math.min(255, Math.max(0, v))) / 2; }
+}
+
+const joinAuthors = a => (a || []).filter(x => x && x.name).map(x => x.name + (x.role || '著')).join('; ');
+let pending = null;
+function showReview(target, info, coverBlob, err) {
+  const book = target.bookId ? books.find(b => b.id === target.bookId) : null;
+  pending = { target, coverBlob };
+  const t = info ? [info.title, info.subtitle].filter(Boolean).join('：') : '';
+  const v = {
+    title: book?.title || t, author: book?.author || joinAuthors(info?.authors),
+    publisher: book?.publisher || info?.publisher || '', date: book?.date || info?.date || '', edition: book?.edition || info?.edition || '',
+  };
+  const seen = info && to13(info.isbn_seen);
+  const warns = [];
+  if (err) warns.push(`讀書目失敗：${err}。書封仍照框線裁好了，書名請自己打。`);
+  else if (!info) warns.push('還沒設定「拍照讀書目」，書封照框線裁切，書名請自己打。設定在右上角「備份／設定」。');
+  if (seen && seen !== target.isbn) warns.push(`照片上的 ISBN 是 ${seen}，跟掃到的 ${target.isbn} 不一樣，請確認是不是同一本書。`);
+  if (info && info.note) warns.push(info.note);
+  if (info && info.kind === 'copyright_page') warns.push('這張是版權頁，不存成書封。存好之後可以再拍一張書封。');
+  const url = coverBlob ? URL.createObjectURL(coverBlob) : '';
+  showLast(`<p class="state ${warns.length ? 'warn' : 'ok'}">${book ? '確認書封' : '確認書目'}</p>
+   ${warns.map(w => `<p class="meta">${esc(w)}</p>`).join('')}
+   <div class="pv">${url ? `<img src="${url}" alt="拉正後的書封">` : '<div></div>'}
+   <form class="bib" id="revForm" style="margin:0">
+    <label>書名<input type="text" id="rTitle" value="${esc(v.title)}"></label>
+    <label>作者、譯者<input type="text" id="rAuthor" value="${esc(v.author)}"></label>
+    <div class="g2"><label>出版社<input type="text" id="rPub" value="${esc(v.publisher)}"></label><label>出版年月<input type="text" id="rDate" value="${esc(v.date)}"></label></div>
+   </form></div>
+   <p class="meta">ISBN ${esc(target.isbn)}</p>
+   <div class="row"><button class="btn pri" type="button" id="revSave">存起來</button><button class="btn" type="button" id="revRetake">重拍</button>${coverBlob ? '<label class="check" style="font-size:14px"><input type="checkbox" id="revKeep" checked> 存這張書封</label>' : ''}</div>`);
+  $('revRetake').onclick = () => { if (url) URL.revokeObjectURL(url); beginCapture(target); };
+  $('revSave').onclick = async () => {
+    const rec = { title: $('rTitle').value.trim(), author: $('rAuthor').value.trim(), publisher: $('rPub').value.trim(), date: $('rDate').value.trim(), edition: v.edition, source: info ? 'ai' : 'manual' };
+    let b = target.bookId ? books.find(x => x.id === target.bookId) : null;
+    if (b) {
+      const changed = rec.title !== b.title || rec.author !== b.author || rec.publisher !== b.publisher;
+      Object.assign(b, { title: rec.title, author: rec.author, publisher: rec.publisher, date: rec.date });
+      if (changed) b.source = b.source === 'ncl' ? 'edited' : rec.source;
+    } else b = addBook(target.isbn, rec.title ? rec : null);
+    if (coverBlob && $('revKeep') && $('revKeep').checked) { await putCover(b.id, coverBlob); b.hasCover = true; }
+    persist(); render(); if (url) URL.revokeObjectURL(url);
+    showAdded(b, target.bookId ? '✓ 已更新' : '✓ 已加入書櫃');
+  };
+}
+
 // ---------- 手動輸入 ----------
 $('typeBtn').onclick = () => { $('isbnForm').hidden = !$('isbnForm').hidden; if (!$('isbnForm').hidden) $('isbnInput').focus(); };
 $('isbnForm').onsubmit = e => {
@@ -343,30 +565,34 @@ $('isbnForm').onsubmit = e => {
 
 // ---------- 書架 ----------
 function render() {
-  const todo = books.filter(b => !b.title).length;
+  const todo = books.filter(b => !b.title).length, nocover = books.filter(b => !b.hasCover).length;
   const lend = books.filter(b => b.lendable).length;
   $('count').textContent = books.length ? `${books.length} 本書` + (lend ? `・${lend} 本可借` : '') : '還沒有書';
-  $('todoChip').hidden = !todo; $('todoChip').textContent = `待補書名 ${todo} 本`;
-  if (!todo) onlyTodo = false;
-  $('todoChip').setAttribute('aria-pressed', onlyTodo);
+  if ((filter === 'todo' && !todo) || (filter === 'nocover' && !nocover)) filter = '';
+  $('todoChip').hidden = !todo; $('todoChip').textContent = `待補書名 ${todo} 本`; $('todoChip').setAttribute('aria-pressed', filter === 'todo');
+  $('nocoverChip').hidden = !nocover || nocover === books.length && !books.some(b => b.hasCover); $('nocoverChip').textContent = `沒書封 ${nocover} 本`; $('nocoverChip').setAttribute('aria-pressed', filter === 'nocover');
   const q = $('q').value.trim().toLowerCase().replace(/-/g, '');
-  let list = onlyTodo ? books.filter(b => !b.title) : books;
+  let list = filter === 'todo' ? books.filter(b => !b.title) : filter === 'nocover' ? books.filter(b => !b.hasCover) : books;
   if (q) list = list.filter(b => [b.title, b.author, b.publisher, b.isbn, b.location, b.note].join(' ').toLowerCase().includes(q));
-  $('shelf').innerHTML = list.length ? list.map(b => `<button class="book" type="button" data-id="${esc(b.id)}">${coverHTML(b)}<small>${esc(b.title ? shortAuthor(b.author) || b.publisher : '點一下補書名')}</small></button>`).join('')
+  $('shelf').innerHTML = list.length ? list.map(b => `<button class="book" type="button" data-id="${esc(b.id)}">${coverHTML(b)}<small>${esc(b.title ? (b.hasCover ? b.title : shortAuthor(b.author) || b.publisher) : '點一下補書名')}</small></button>`).join('')
     : `<div class="empty">${books.length ? '沒有符合的書。' : '書架是空的。按上面的「開始掃描」，對準第一本書的條碼。'}</div>`;
 }
 $('shelf').onclick = e => { const el = e.target.closest('.book'); if (el) openEdit(books.find(b => b.id === el.dataset.id)); };
 $('q').oninput = render;
-$('todoChip').onclick = () => { onlyTodo = !onlyTodo; render(); };
+$('todoChip').onclick = () => { filter = filter === 'todo' ? '' : 'todo'; render(); };
+$('nocoverChip').onclick = () => { filter = filter === 'nocover' ? '' : 'nocover'; render(); };
 
 function openEdit(b) {
   if (!b) return; editing = b;
   $('eHead').textContent = b.title ? '編輯' : '補書名';
+  $('eCover').innerHTML = coverHTML(b); $('eShoot').textContent = b.hasCover ? '重拍書封' : (b.title ? '拍書封' : '拍照讀書目'); $('eNoCover').hidden = !b.hasCover;
   $('eTitle').value = b.title; $('eAuthor').value = b.author; $('ePub').value = b.publisher; $('eDate').value = b.date;
   $('eCond').value = b.condition || '良好'; $('eLoc').value = b.location || ''; $('eLend').checked = !!b.lendable; $('eNote').value = b.note || '';
-  $('eMeta').textContent = `ISBN ${b.isbn}　書目來源：${b.source === 'ncl' ? '國圖開放資料' : '自己輸入'}`;
+  $('eMeta').textContent = `ISBN ${b.isbn}　書目來源：${srcLabel(b.source)}`;
   $('editDlg').showModal();
 }
+$('eShoot').onclick = () => { const b = editing; $('editDlg').close(); beginCapture({ isbn: b.isbn, bookId: b.id }); };
+$('eNoCover').onclick = async () => { const b = editing; await delCover(b.id); b.hasCover = false; persist(); render(); $('eCover').innerHTML = coverHTML(b); $('eNoCover').hidden = true; $('eShoot').textContent = '拍書封'; toast('已移除書封'); };
 $('editForm').onsubmit = e => {
   if (e.submitter && e.submitter.value === 'save' && editing) {
     const bibChanged = $('eTitle').value.trim() !== editing.title || $('eAuthor').value.trim() !== editing.author || $('ePub').value.trim() !== editing.publisher;
@@ -375,25 +601,63 @@ $('editForm').onsubmit = e => {
     persist(); render(); toast('已儲存');
   }
 };
-$('eDel').onclick = () => {
+$('eDel').onclick = async () => {
   if (!editing) return;
   if ($('eDel').dataset.armed !== '1') { $('eDel').dataset.armed = '1'; $('eDel').textContent = '再按一次確定移除'; return; }
   const b = editing; $('editDlg').close();
-  books = books.filter(x => x.id !== b.id); persist(); render(); toast('已移除');
+  books = books.filter(x => x.id !== b.id); persist(); if (b.hasCover) await delCover(b.id); render(); toast('已移除');
 };
 $('editDlg').addEventListener('close', () => { $('eDel').dataset.armed = ''; $('eDel').textContent = '從書櫃移除'; });
 
-// ---------- 匯出、匯入 ----------
-const HEAD = ['ISBN', '書名', '作者', '出版社', '出版年月', '版次', '書況', '位置', '可借', '備註', '書目來源', '加入日期'];
+// ---------- 備份：CSV 與 ZIP ----------
+const HEAD = ['ISBN', '書名', '作者', '出版社', '出版年月', '版次', '書況', '位置', '可借', '備註', '書目來源', '加入日期', '書封檔'];
 const cell = v => /[",\n]/.test(String(v ?? '')) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? '');
 const ymd = t => { const x = new Date(t); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
-const srcLabel = s => ({ ncl: '國圖開放資料', edited: '國圖開放資料（已修改）', manual: '自己輸入', ai: 'AI 讀版權頁（已確認）', catalog: '使用者共建書目' }[s] || s || '');
-$('menuBtn').onclick = () => { $('importMsg').textContent = ''; $('menuDlg').showModal(); };
-$('exportBtn').onclick = () => {
-  if (!books.length) { toast('書櫃是空的'); return; }
-  const csv = '﻿' + [HEAD, ...books.map(b => [b.isbn, b.title, b.author, b.publisher, b.date, b.edition, b.condition, b.location, b.lendable ? '是' : '否', b.note, srcLabel(b.source), ymd(b.addedAt)])].map(r => r.map(cell).join(',')).join('\n');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `我的書櫃_${ymd(Date.now())}.csv`; document.body.appendChild(a); a.click(); a.remove();
+const srcLabel = s => ({ ncl: '國圖開放資料', edited: '國圖開放資料（已修改）', manual: '自己輸入', ai: 'AI 讀照片（已確認）', catalog: '使用者共建書目' }[s] || s || '');
+const coverName = (b, blob) => `covers/${b.isbn}_${b.id}.${blob && blob.type === 'image/jpeg' ? 'jpg' : 'webp'}`;
+function csvText(names = {}) {
+  return '﻿' + [HEAD, ...books.map(b => [b.isbn, b.title, b.author, b.publisher, b.date, b.edition, b.condition, b.location, b.lendable ? '是' : '否', b.note, srcLabel(b.source), ymd(b.addedAt), names[b.id] || ''])].map(r => r.map(cell).join(',')).join('\n');
+}
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+$('menuBtn').onclick = () => { const c = reader(); $('sUrl').value = c.url || ''; $('sPass').value = c.pass || ''; $('importMsg').textContent = ''; $('sMsg').textContent = ''; $('menuDlg').showModal(); };
+$('exportCsv').onclick = () => { if (!books.length) return toast('書櫃是空的'); download(new Blob([csvText()], { type: 'text/csv' }), `我的書櫃_${ymd(Date.now())}.csv`); };
+$('exportZip').onclick = async () => {
+  if (!books.length) return toast('書櫃是空的');
+  const files = [], names = {};
+  for (const b of books) if (b.hasCover) { const bl = await getCover(b.id).catch(() => null); if (bl) { names[b.id] = coverName(b, bl); files.push([names[b.id], new Uint8Array(await bl.arrayBuffer())]); } }
+  files.unshift(['books.csv', new TextEncoder().encode(csvText(names))]);
+  download(zip(files), `我的書櫃_${ymd(Date.now())}.zip`);
 };
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+// 不壓縮的 ZIP（照片本來就壓過了）
+function zip(files) {
+  const parts = [], central = []; let off = 0;
+  for (const [name, data] of files) {
+    const n = new TextEncoder().encode(name), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, n.length, true);
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, n.length, true); c.setUint32(42, off, true);
+    parts.push(h, n, data); central.push(c, n); off += 30 + n.length + data.length;
+  }
+  const size = central.reduce((s, x) => s + x.byteLength, 0);
+  const e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, e], { type: 'application/zip' });
+}
+// 只讀自己匯出的格式（不壓縮），讀中央目錄
+function unzip(buf) {
+  const u = new Uint8Array(buf), dv = new DataView(buf), out = {};
+  let e = u.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('不是 ZIP 檔');
+  let p = dv.getUint32(e + 16, true); const count = dv.getUint16(e + 10, true);
+  for (let i = 0; i < count; i++) {
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u.subarray(p + 46, p + 46 + nl));
+    if (method !== 0) throw new Error('這個 ZIP 被重新壓縮過，請用本頁匯出的原檔');
+    const ds = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+    out[name] = u.slice(ds, ds + csize); p += 46 + nl + xl + cl;
+  }
+  return out;
+}
 function parseCSV(t) {
   const rows = []; let row = [], f = '', q = false;
   for (let i = 0; i < t.length; i++) {
@@ -405,28 +669,43 @@ function parseCSV(t) {
   return rows;
 }
 $('importFile').onchange = async e => {
-  const file = e.target.files[0]; if (!file) return;
-  const rows = parseCSV((await file.text()).replace(/^﻿/, ''));
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  let text, files = {};
+  try {
+    if (/\.zip$/i.test(file.name) || file.type.includes('zip')) { files = unzip(await file.arrayBuffer()); if (!files['books.csv']) throw new Error('ZIP 裡沒有 books.csv'); text = new TextDecoder().decode(files['books.csv']); }
+    else text = await file.text();
+  } catch (err) { $('importMsg').textContent = err.message; return; }
+  const rows = parseCSV(text.replace(/^﻿/, ''));
   const h = rows.shift() || []; const ix = n => h.indexOf(n);
   if (ix('ISBN') < 0) { $('importMsg').textContent = '看不懂這個檔案：第一列要有「ISBN」欄。'; return; }
   const key = b => b.isbn + '|' + b.title;
-  const seen = new Set(books.map(key)); let added = 0, skipped = 0;
+  const seen = new Set(books.map(key)); let added = 0, skipped = 0, covers = 0;
   for (const r of rows) {
     const isbn = to13(r[ix('ISBN')]); if (!isbn) { skipped++; continue; }
     const g = n => ix(n) >= 0 ? (r[ix(n)] || '').trim() : '';
-    const b = { id: newId(), isbn, title: g('書名'), author: g('作者'), publisher: g('出版社'), date: g('出版年月'), edition: g('版次'), source: g('書目來源').startsWith('國圖') ? 'ncl' : 'manual', condition: g('書況') || '良好', location: g('位置'), lendable: g('可借') === '是', note: g('備註'), addedAt: Date.parse(g('加入日期')) || Date.now() };
+    const src = g('書目來源');
+    const b = { id: newId(), isbn, title: g('書名'), author: g('作者'), publisher: g('出版社'), date: g('出版年月'), edition: g('版次'), source: src.startsWith('國圖') ? (src.includes('修改') ? 'edited' : 'ncl') : src.startsWith('AI') ? 'ai' : 'manual', condition: g('書況') || '良好', location: g('位置'), lendable: g('可借') === '是', note: g('備註'), hasCover: false, addedAt: Date.parse(g('加入日期')) || Date.now() };
     if (seen.has(key(b))) { skipped++; continue; }
+    const cf = g('書封檔');
+    if (cf && files[cf]) { await putCover(b.id, new Blob([files[cf]], { type: cf.endsWith('.jpg') ? 'image/jpeg' : 'image/webp' })); b.hasCover = true; covers++; }
     seen.add(key(b)); books.push(b); added++;
   }
   books.sort((a, b) => b.addedAt - a.addedAt); persist(); render();
-  $('importMsg').textContent = `匯入 ${added} 本${skipped ? `，略過 ${skipped} 列（重複或 ISBN 不正確）` : ''}。`;
-  e.target.value = '';
+  $('importMsg').textContent = `匯入 ${added} 本${covers ? `（含 ${covers} 張書封）` : ''}${skipped ? `，略過 ${skipped} 列（重複或 ISBN 不正確）` : ''}。`;
+};
+$('sSave').onclick = () => {
+  const url = $('sUrl').value.trim(), pass = $('sPass').value;
+  if (url && !/^https:\/\//.test(url)) { $('sMsg').textContent = '網址要以 https:// 開頭。'; return; }
+  localStorage.setItem(LS_READER, JSON.stringify({ url, pass }));
+  $('sMsg').textContent = url ? '已儲存。下次拍照就會送去讀書目。' : '已清除，拍照只會裁切書封。';
 };
 
 // ---------- 啟動 ----------
 load(); render();
+loadCovers().then(render);
 fetch('data/meta.json').then(r => r.json()).then(m => { const a = m.months[0], z = m.months.at(-1); $('months').textContent = `${a.slice(0, 4)} 年 ${+a.slice(4)} 月至 ${z.slice(0, 4)} 年 ${+z.slice(4)} 月，共 ${m.count.toLocaleString()} 筆`; }).catch(() => {});
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+window.__shelf = { processShot, normalizeCover, homography, zip, unzip, books: () => books };
 }
 </script>
 </body>
