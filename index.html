@@ -161,7 +161,7 @@ footer p{margin:6px 0;max-width:44em}
 <div class="wrap">
 <header>
  <h1>我的書櫃</h1>
- <button class="btn small" id="menuBtn" type="button">備份／設定</button>
+ <button class="btn small" id="menuBtn" type="button">帳號／備份</button>
 </header>
 
 <section class="cam" id="cam" aria-label="相機">
@@ -196,7 +196,7 @@ footer p{margin:6px 0;max-width:44em}
 
 <footer>
  <p>書目取自國家圖書館「臺灣出版新書預告書訊」開放資料（<span id="months">2024 年起</span>，政府資料開放授權條款第 1 版）。資料庫沒有的書，可以拍版權頁讓 AI 建立書目。</p>
- <p>你的書櫃和書封照片只存在這支手機的瀏覽器裡，不會公開。開通 AI 之後，拍版權頁或書封時，照片會送去 Claude 讀書目或找書封邊緣，本站不留存。iPhone 請用 Safari「分享 → 加入主畫面」，並不時「備份」。</p>
+ <p>你的書櫃和書封照片只存在這支手機的瀏覽器裡，不會公開。登入後拍版權頁或書封時，照片會送到 Anthropic 的 Claude 處理，本站不留存。iPhone 請用 Safari「分享 → 加入主畫面」，並不時「備份」。</p>
 </footer>
 </div>
 
@@ -218,17 +218,14 @@ footer p{margin:6px 0;max-width:44em}
 </form></dialog>
 
 <dialog id="menuDlg"><form class="dlg" method="dialog">
- <h3>備份／設定</h3>
+ <h3>帳號與備份</h3>
  <h4>備份</h4>
  <p class="note">書櫃和書封只存在這支手機上。換手機、或怕資料不見，就匯出一份存到「檔案」或傳給自己；之後可以再匯入。</p>
  <div class="row" style="margin:0"><button class="btn pri" type="button" id="exportZip">匯出備份（含書封）</button><button class="btn" type="button" id="exportCsv">只匯出書目 CSV</button><label class="btn" style="position:relative">匯入<input type="file" id="importFile" accept=".zip,.csv,application/zip,text/csv" style="position:absolute;inset:0;opacity:0"></label></div>
  <p class="note" id="importMsg"></p>
- <h4>AI 讀版權頁</h4>
- <p class="note">資料庫查不到的書，拍版權頁，由 Claude 讀出書名、作者、出版社。拍書封時，也用它找出封面四邊。要先架好轉接站，填入網址和通關碼；沒填的話，書目要自己打，書封照框線裁切。</p>
- <label>轉接站網址<input type="url" id="sUrl" placeholder="https://….workers.dev" autocomplete="off"></label>
- <label>通關碼<input type="password" id="sPass" autocomplete="off"></label>
- <p class="note" id="sMsg"></p>
- <div class="row" style="margin:0"><button class="btn" type="button" id="sSave">儲存設定</button><button class="btn" type="submit">關閉</button></div>
+ <h4>帳號</h4>
+ <div id="acct"><p class="note">讀取中…</p></div>
+ <div class="row" style="margin:0"><button class="btn" type="submit">關閉</button></div>
 </form></dialog>
 
 <div class="toast" id="toast" role="status"></div>
@@ -238,7 +235,9 @@ footer p{margin:6px 0;max-width:44em}
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LS = 'shelf.v1', LS_READER = 'reader.v1';
+const LS = 'shelf.v1';
+// publishable key 本來就是公開的，權限由資料庫的 RLS 控管
+const SB_URL = 'https://gxgejuxeulbfzvvbexbz.supabase.co', SB_KEY = 'sb_publishable_maHarev02IA3DiUIxK2VrQ_AbW40Qx0';
 let books = [], editing = null, filter = '';
 
 const toast = (t, ms = 2400) => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), ms); };
@@ -268,9 +267,82 @@ async function lookup(isbn) {
   const all = await shards[k];
   if (all === null) throw new Error('offline');
   const r = all[isbn];
-  if (!r) return null;
+  if (!r) return lookupShared(isbn);
   const [title, author, publisher, edition, date] = r;
   return { title, author, publisher, edition, date, source: 'ncl' };
+}
+
+// ---------- 共用書目庫 ----------
+async function lookupShared(isbn) {
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/editions?isbn=eq.${isbn}&select=title,contributors,publisher,edition,date,status`, { headers: { apikey: SB_KEY }, signal: AbortSignal.timeout(6000) });
+    const [e] = r.ok ? await r.json() : []; if (!e) return null;
+    return { title: e.title, author: joinAuthors(e.contributors), publisher: e.publisher, edition: e.edition, date: e.date, source: 'catalog', unverified: e.status !== 'verified' };
+  } catch (e) { return null; }
+}
+// 「村上春樹著; 賴明珠譯」→ [{name, role}, …]
+function splitAuthors(t) {
+  const out = [];
+  for (const seg of String(t || '').split(/[;；]/)) {
+    const m = /^(.*?)\s*(原著|合著|編著|編譯|譯注|主編|口述|撰文|原作|作畫|漫畫|插畫|繪圖|審訂|校注|著|作|譯|繪|編|文|圖)?$/.exec(seg.trim()); if (!m) continue;
+    const names = /[\u3040-\u9fff]/.test(m[1]) ? m[1].split(/[、,，]/) : [m[1]];
+    for (const n of names) if (n.trim()) out.push({ name: n.trim(), role: m[2] || '' });
+  }
+  return out;
+}
+const canShare = () => !!(session && me && !me.banned);
+const shareBox = () => canShare() ? `<label class="check" style="font-size:15px;align-items:flex-start;line-height:1.45;padding:8px 0"><input type="checkbox" id="cShare" style="flex:none"${me.cc0 ? ' checked' : ''}> <span>把這筆書目貢獻到共用書目庫${me.cc0 ? '' : '。我同意以 CC0 釋出（任何人都可以自由使用，刪除帳號後仍會保留，但不會連到我）'}</span></label>` : '';
+async function contribute(isbn, rec, extra) {
+  try {
+    if (!me.cc0) { const r = await sb.rpc('agree_cc0'); if (r.error) throw r.error; me.cc0 = true; }
+    const { data, error } = await sb.rpc('submit_edition', { p: { isbn, title: rec.title, contributors: splitAuthors(rec.author), publisher: rec.publisher, date: rec.date || '', edition: rec.edition || '', ...extra } });
+    if (error) throw error;
+    toast(data.status === 'verified' ? '已貢獻，這筆書目通過驗證了' : '已貢獻到共用書目庫，謝謝');
+  } catch (e) { toast(`沒有貢獻成功：${e.message || '連不上後端'}`, 4500); }
+}
+
+// ---------- 帳號 ----------
+let sb = null, session = null, me = null, google = false;
+const aiReady = () => !!session && !me?.banned;
+async function initAccount() {
+  try {
+    const st = await fetch(`${SB_URL}/auth/v1/settings`, { headers: { apikey: SB_KEY } }).then(r => r.json());
+    google = !!st.external?.google;
+    await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'vendor/supabase-js-2.121.0.js'; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+    sb = supabase.createClient(SB_URL, SB_KEY, { auth: { flowType: 'pkce' } });
+    const { data } = await sb.auth.getSession(); await setSession(data.session);
+    // 回呼裡不能直接再呼叫 supabase，會卡住，所以延後執行
+    sb.auth.onAuthStateChange((ev, s) => { if (ev !== 'INITIAL_SESSION') setTimeout(() => setSession(s), 0); });
+    const back = sessionStorage.getItem('pendingIsbn');
+    if (back && session) { sessionStorage.removeItem('pendingIsbn'); onIsbn(back, false); }
+  } catch (e) {}
+  acctUI();
+}
+async function setSession(s) {
+  const changed = s?.user?.id !== session?.user?.id; session = s;
+  if (!s) me = null; else if (changed || !me) { const { data } = await sb.rpc('my_status'); me = data; }
+  acctUI();
+}
+async function signIn(isbn) {
+  if (isbn) sessionStorage.setItem('pendingIsbn', isbn);
+  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } });
+  if (error) toast('登入沒有成功，請再試一次');
+}
+function acctUI() {
+  const el = $('acct');
+  if (session) {
+    el.innerHTML = `<p class="note">已登入：${esc(session.user.email || '')}</p>${me ? `<p class="note">${me.banned ? '這個帳號已停權，不能使用 AI 或貢獻書目。' : `今天還能用 AI 讀 ${me.ai_left} 張照片，已貢獻 ${me.contributed} 筆書目。`}</p>` : ''}
+     <div class="row" style="margin:8px 0 0"><button class="btn small" type="button" id="outBtn">登出</button><button class="btn small ghost" type="button" id="delBtn" style="color:var(--warn)">刪除帳號</button></div>`;
+    $('outBtn').onclick = async () => { await sb.auth.signOut({ scope: 'local' }); toast('已登出，書櫃還在這支手機上'); };
+    $('delBtn').onclick = async () => {
+      const b = $('delBtn'); if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = '再按一次，永久刪除帳號'; return; }
+      const { error } = await sb.rpc('delete_my_account'); if (error) { toast('刪除失敗，請稍後再試'); return; }
+      await sb.auth.signOut({ scope: 'local' }).catch(() => {}); await setSession(null); toast('帳號已刪除，手機上的書櫃不受影響', 4000);
+    };
+  } else if (sb && google) {
+    el.innerHTML = '<p class="note">不登入也能掃書、建書櫃。登入後可以用 AI 讀版權頁，也能把書目貢獻到共用書目庫。書櫃內容不會自動上傳。</p><div class="row" style="margin:8px 0 0"><button class="btn pri" type="button" id="inBtn">用 Google 登入</button></div>';
+    $('inBtn').onclick = () => signIn();
+  } else el.innerHTML = `<p class="note">${sb ? '登入功能還在準備中。不登入也能掃書、建書櫃。' : '現在連不上帳號服務。掃書和書櫃不受影響。'}</p>`;
 }
 
 // ---------- 儲存：書目放 localStorage，書封放 IndexedDB ----------
@@ -328,7 +400,7 @@ async function onIsbn(isbn, fromCamera) {
     if (have.length) { showDup(isbn, have[0]); return; }
     let rec = null;
     try { rec = await lookup(isbn); } catch (e) { showLast(`<p class="state warn">連不上網路，查不到書目</p><p class="meta">ISBN ${esc(isbn)}</p><div class="row"><button class="btn pri" type="button" id="todoBtn">先存 ISBN，之後再補</button></div>`); $('todoBtn').onclick = () => { const b = addBook(isbn, null); showAdded(b); }; return; }
-    if (rec) { const b = addBook(isbn, rec); showAdded(b); }
+    if (rec) { const b = addBook(isbn, rec); showAdded(b, rec.unverified ? '✓ 已加入（書目由其他使用者提供，請看一下對不對）' : undefined); }
     else showMissing(isbn);
   } finally { handling = false; }
 }
@@ -363,21 +435,25 @@ function showDup(isbn, b) {
 function showMissing(isbn) {
   showLast(`<p class="state warn">資料庫裡沒有這本</p>
    <p class="meta">ISBN ${esc(isbn)}。${isTW(isbn) ? '台灣出版的書，多半是 2024 年以前出版的。' : '不是台灣的 ISBN（外文書、簡體書或港版書）。'}</p>
-   ${aiReady() ? `<div class="step"><div><b>拍版權頁，建立書目</b><p>有出版社、出版日期、ISBN 的那一頁，通常在書的最前面或最後面。AI 會讀出書名、作者和出版社。</p></div><button class="btn pri" type="button" id="readBtn">拍版權頁</button></div>` : '<p class="meta">「拍版權頁，AI 自動建立書目」還沒開通，現在請先自己填書名。</p>'}
+   ${aiReady() ? `<div class="step"><div><b>拍版權頁，建立書目</b><p>有出版社、出版日期、ISBN 的那一頁，通常在書的最前面或最後面。AI 會讀出書名、作者和出版社。</p></div><button class="btn pri" type="button" id="readBtn">拍版權頁</button></div>` : sb && google && !session ? '<div class="step"><div><b>拍版權頁，建立書目</b><p>AI 讀出書名、作者和出版社，不用自己打。需要先登入。</p></div><button class="btn pri" type="button" id="loginBtn">登入</button></div>' : '<p class="meta">「拍版權頁，AI 自動建立書目」還沒開通，現在請先自己填書名。</p>'}
    <div class="row"><button class="btn" type="button" id="laterBtn">先存 ISBN，之後再補</button></div>
    <p class="note" style="margin-top:8px">書目存好之後，再拍書封。</p>
    <details style="margin-top:8px"${aiReady() ? '' : ' open'}><summary class="meta">自己打書名</summary>
    <form class="bib" id="missForm">
     <label>書名<input type="text" id="mTitle" placeholder="照書封抄書名"></label>
     <div class="g2"><label>作者<input type="text" id="mAuthor"></label><label>出版社<input type="text" id="mPub"></label></div>
+    ${shareBox()}
     <div class="row" style="margin:0"><button class="btn pri" type="submit">存起來</button></div>
    </form></details>`);
+  if ($('loginBtn')) $('loginBtn').onclick = () => signIn(isbn);
   if ($('readBtn')) $('readBtn').onclick = () => beginCapture({ kind: 'page', isbn, bookId: null });
   $('laterBtn').onclick = () => { const b = addBook(isbn, null); showAdded(b); };
   $('missForm').onsubmit = e => {
     e.preventDefault();
     const rec = { title: $('mTitle').value.trim(), author: $('mAuthor').value.trim(), publisher: $('mPub').value.trim(), source: 'manual' };
+    const share = rec.title && $('cShare')?.checked;
     const b = addBook(isbn, rec.title ? rec : null); showAdded(b);
+    if (share) contribute(isbn, rec, { evidence: 'manual' });
   };
 }
 
@@ -488,8 +564,6 @@ function guideRect(v, el) {
   return [P(gr.left, gr.top), P(gr.right, gr.top), P(gr.right, gr.bottom), P(gr.left, gr.bottom)];
 }
 
-const aiReady = () => { const c = reader(); return !!(c.url && c.pass); };
-const reader = () => { try { return JSON.parse(localStorage.getItem(LS_READER) || '{}'); } catch (e) { return {}; } };
 function scaled(src, maxEdge) {
   const k = Math.min(1, maxEdge / Math.max(src.width, src.height));
   const c = document.createElement('canvas'); c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
@@ -499,12 +573,14 @@ const blobOf = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
 const b64 = blob => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
 
 async function askClaude(src, purpose) {
-  const cfg = reader(); if (!cfg.url || !cfg.pass) return null;
+  if (!aiReady()) return null;
+  const { data: { session: s } } = await sb.auth.getSession(); if (!s) throw new Error('登入過期了，請重新登入');
   const { c, k } = scaled(src, 1456);
   const image = await b64(await blobOf(c, 'image/jpeg', 0.88));
-  const r = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Passcode': cfg.pass }, body: JSON.stringify({ purpose, image, media_type: 'image/jpeg', width: c.width, height: c.height }) });
-  const d = await r.json().catch(() => ({ error: '轉接站回應看不懂' }));
-  if (!r.ok) throw new Error(d.error || `轉接站錯誤 ${r.status}`);
+  const r = await fetch(`${SB_URL}/functions/v1/read-photo`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: `Bearer ${s.access_token}` }, body: JSON.stringify({ purpose, image, media_type: 'image/jpeg', width: c.width, height: c.height }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || (r.status === 401 ? '登入過期了，請重新登入' : `後端錯誤 ${r.status}`));
+  if (me && me.ai_left > 0) { me.ai_left--; acctUI(); }
   if (Array.isArray(d.corners)) d.corners = d.corners.map(p => ({ x: p.x / k, y: p.y / k }));
   return d;
 }
@@ -609,12 +685,14 @@ function showPageReview(target, info, err) {
     <label>作者、譯者<input type="text" id="rAuthor" value="${esc(v.author)}"></label>
     <div class="g2"><label>出版社<input type="text" id="rPub" value="${esc(v.publisher)}"></label><label>出版年月<input type="text" id="rDate" value="${esc(v.date)}"></label></div>
     <p class="meta">ISBN ${esc(target.isbn)}</p>
+    ${seen && seen !== target.isbn ? '' : shareBox()}
     <div class="row" style="margin:0"><button class="btn pri" type="submit">存書目</button><button class="btn" type="button" id="revRetake">重拍版權頁</button></div>
    </form>`);
   $('revRetake').onclick = () => beginCapture(target);
   $('revForm').onsubmit = e => {
     e.preventDefault();
     const rec = { title: $('rTitle').value.trim(), author: $('rAuthor').value.trim(), publisher: $('rPub').value.trim(), date: $('rDate').value.trim(), edition: v.edition, source: info ? 'ai' : 'manual' };
+    const share = rec.title && $('cShare')?.checked;
     let b = target.bookId ? books.find(x => x.id === target.bookId) : null;
     if (b) {
       const changed = ['title', 'author', 'publisher', 'date', 'edition'].some(k => rec[k] !== b[k]);
@@ -622,6 +700,7 @@ function showPageReview(target, info, err) {
       persist(); render();
     } else b = addBook(target.isbn, rec.title ? rec : null);
     showAdded(b, target.bookId ? '✓ 書目已更新' : '✓ 已加入書櫃');
+    if (share) contribute(target.isbn, rec, { evidence: info ? 'copyright' : 'manual', isbn_seen: seen || '', ai_payload: info || null, edited_by_user: !!info && ['title', 'author', 'publisher', 'date'].some(k => rec[k] !== v[k]) });
   };
 }
 
@@ -686,7 +765,7 @@ function openEdit(b) {
   $('editDlg').showModal();
 }
 $('eShoot').onclick = () => { const b = editing; $('editDlg').close(); beginCapture({ kind: 'cover', isbn: b.isbn, bookId: b.id }); };
-$('ePage').onclick = () => { const b = editing; if (!aiReady()) { toast('AI 讀版權頁還沒開通，請先在下面自己填'); $('eTitle').focus(); return; } $('editDlg').close(); beginCapture({ kind: 'page', isbn: b.isbn, bookId: b.id }); };
+$('ePage').onclick = () => { const b = editing; if (!aiReady()) { toast(google ? 'AI 讀版權頁要先登入（右上角「帳號／備份」）' : 'AI 讀版權頁還沒開通，請先在下面自己填'); $('eTitle').focus(); return; } $('editDlg').close(); beginCapture({ kind: 'page', isbn: b.isbn, bookId: b.id }); };
 $('eNoCover').onclick = async () => { const b = editing; await delCover(b.id); b.hasCover = false; delete b.coverShare; $('eShareRow').hidden = true; persist(); render(); $('eCover').innerHTML = coverHTML(b); $('eNoCover').hidden = true; $('eShoot').textContent = '拍書封'; toast('已移除書封'); };
 $('editForm').onsubmit = e => {
   if (e.submitter && e.submitter.value === 'save' && editing) {
@@ -715,7 +794,7 @@ function csvText(names = {}) {
   return '﻿' + [HEAD, ...books.map(b => [b.isbn, b.title, b.author, b.publisher, b.date, b.edition, b.condition, b.location, b.lendable ? '是' : '否', b.note, srcLabel(b.source), ymd(b.addedAt), names[b.id] || '', b.coverShare || ''])].map(r => r.map(cell).join(',')).join('\n');
 }
 function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
-$('menuBtn').onclick = () => { const c = reader(); $('sUrl').value = c.url || ''; $('sPass').value = c.pass || ''; $('importMsg').textContent = ''; $('sMsg').textContent = ''; $('menuDlg').showModal(); };
+$('menuBtn').onclick = () => { $('importMsg').textContent = ''; acctUI(); $('menuDlg').showModal(); };
 $('exportCsv').onclick = () => { if (!books.length) return toast('書櫃是空的'); download(new Blob([csvText()], { type: 'text/csv' }), `我的書櫃_${ymd(Date.now())}.csv`); };
 $('exportZip').onclick = async () => {
   if (!books.length) return toast('書櫃是空的');
@@ -780,7 +859,7 @@ $('importFile').onchange = async e => {
     const isbn = to13(r[ix('ISBN')]); if (!isbn) { skipped++; continue; }
     const g = n => ix(n) >= 0 ? (r[ix(n)] || '').trim() : '';
     const src = g('書目來源');
-    const b = { id: newId(), isbn, title: g('書名'), author: g('作者'), publisher: g('出版社'), date: g('出版年月'), edition: g('版次'), source: src.startsWith('國圖') ? (src.includes('修改') ? 'edited' : 'ncl') : src.startsWith('AI') ? 'ai' : 'manual', condition: g('書況') || '良好', location: g('位置'), lendable: g('可借') === '是', note: g('備註'), hasCover: false, addedAt: Date.parse(g('加入日期')) || Date.now() };
+    const b = { id: newId(), isbn, title: g('書名'), author: g('作者'), publisher: g('出版社'), date: g('出版年月'), edition: g('版次'), source: src.startsWith('國圖') ? (src.includes('修改') ? 'edited' : 'ncl') : src.startsWith('AI') ? 'ai' : src.startsWith('使用者共建') ? 'catalog' : 'manual', condition: g('書況') || '良好', location: g('位置'), lendable: g('可借') === '是', note: g('備註'), hasCover: false, addedAt: Date.parse(g('加入日期')) || Date.now() };
     if (seen.has(key(b))) { skipped++; continue; }
     const cf = g('書封檔');
     if (cf && files[cf]) { await putCover(b.id, new Blob([files[cf]], { type: cf.endsWith('.jpg') ? 'image/jpeg' : 'image/webp' })); b.hasCover = true; if (g('書封授權日期')) b.coverShare = g('書封授權日期'); covers++; }
@@ -789,19 +868,14 @@ $('importFile').onchange = async e => {
   books.sort((a, b) => b.addedAt - a.addedAt); persist(); render();
   $('importMsg').textContent = `匯入 ${added} 本${covers ? `（含 ${covers} 張書封）` : ''}${skipped ? `，略過 ${skipped} 列（重複或 ISBN 不正確）` : ''}。`;
 };
-$('sSave').onclick = () => {
-  const url = $('sUrl').value.trim(), pass = $('sPass').value;
-  if (url && !/^https:\/\//.test(url)) { $('sMsg').textContent = '網址要以 https:// 開頭。'; return; }
-  localStorage.setItem(LS_READER, JSON.stringify({ url, pass }));
-  $('sMsg').textContent = url ? '已儲存。拍版權頁會自動讀書目。' : '已清除。書目要自己打，書封照框線裁切。';
-};
-
 // ---------- 啟動 ----------
 load(); render();
 loadCovers().then(render);
+localStorage.removeItem('reader.v1');
+initAccount();
 fetch('data/meta.json').then(r => r.json()).then(m => { const a = m.months[0], z = m.months.at(-1); $('months').textContent = `${a.slice(0, 4)} 年 ${+a.slice(4)} 月至 ${z.slice(0, 4)} 年 ${+z.slice(4)} 月，共 ${m.count.toLocaleString()} 筆`; }).catch(() => {});
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__shelf = { processShot, beginCapture, normalizeCover, homography, zip, unzip, books: () => books };
+window.__shelf = { processShot, beginCapture, initAccount, splitAuthors, normalizeCover, homography, zip, unzip, books: () => books };
 }
 </script>
 </body>
