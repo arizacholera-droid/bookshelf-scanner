@@ -5,13 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>我的書櫃</title>
 <meta name="description" content="用手機鏡頭掃書背條碼，建立自己的藏書目錄。">
-<meta name="theme-color" content="#2546f0">
+<meta name="theme-color" content="#c6e2d3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d2a22" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@900&amp;family=Noto+Serif+TC:wght@900&amp;display=swap" media="print" onload="this.media='all'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="我的書櫃">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#161616,#f1efe9);--mute:light-dark(#5f5f5f,#a9a6a0);--line:light-dark(#e4e2dd,#2c2b29);--card:light-dark(#f4f3ef,#1d1c1a);--acc:#2546f0;--ok:#0f7b6c;--warn:#c2410c}
+/* 視覺：台灣老圖書館的淺綠鐵書架＋圓體招牌＋朱紅印章 */
+:root{color-scheme:light;--bg:#c6e2d3;--ink:#10372c;--mute:#3d6256;--line:#8dbba5;--card:#f7fbf8;--field:#ffffff;--acc:#cf3216;--on-acc:#ffffff;--ok:#0b6b4b;--warn:#b3280f;--board:#5f9c82;--board-lip:#437a63;--panel:#10372c;--panel-ink:#e4f3eb;
+--round:"Chiron GoRound TC","Hiragino Maru Gothic ProN","PingFang TC","Noto Sans TC",sans-serif;--ming:"Noto Serif TC","Songti TC","Hiragino Mincho ProN",serif}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d2a22;--ink:#e2f2ea;--mute:#9cc2b2;--line:#2f5a4b;--card:#153a2f;--field:#0d2a22;--acc:#f0593c;--on-acc:#1d0702;--ok:#7fdcb4;--warn:#ff9a82;--board:#3f7561;--board-lip:#28503f;--panel:#061a14;--panel-ink:#e2f2ea}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang TC","Noto Sans TC","Heiti TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -19,48 +25,56 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 0 max(16px,env(safe-area-inset-right,0px))}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(14px,env(safe-area-inset-top,0px)) 0 10px}
-h1{font:900 28px/1.1 "Songti TC","Noto Serif TC",serif;margin:0}
-.count{color:var(--mute);font-size:14px;margin:2px 0 0}
-.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
-.btn.ghost{border-color:transparent;background:transparent}
-.btn.small{min-height:36px;padding:0 10px;font-size:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(18px,env(safe-area-inset-top,0px)) 0 14px}
+h1,h2,h3,h4{font-family:var(--round);font-weight:900;text-wrap:balance}
+h1{font-size:40px;line-height:1;margin:0}
+.btn{min-height:46px;padding:0 18px;border-radius:99px;border:2px solid var(--ink);background:transparent;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.btn.ghost{border-color:transparent}
+.btn.small{min-height:40px;padding:0 14px;font-size:14px}
 
 /* 相機 */
-.cam{position:relative;background:#000;border-radius:18px;overflow:hidden;aspect-ratio:4/3;max-height:52vh;width:100%}
+.cam{position:relative;background:var(--panel);border-radius:22px;overflow:hidden;aspect-ratio:4/3;max-height:52vh;width:100%}
 .cam.capture{aspect-ratio:3/4;max-height:74vh}
 .cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.aim{position:absolute;left:12%;right:12%;top:32%;bottom:32%;border:3px solid rgba(255,255,255,.9);border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.35);transition:border-color .15s}
-.aim.hit{border-color:#3ee08f}
-.frame23{position:absolute;left:50%;top:5%;bottom:19%;aspect-ratio:2/3;transform:translateX(-50%);border:3px solid rgba(255,255,255,.95);border-radius:6px;box-shadow:0 0 0 999px rgba(0,0,0,.3)}
-.camtip{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-size:15px;text-shadow:0 1px 3px rgba(0,0,0,.8);padding:0 12px}
+.aim{position:absolute;left:12%;right:12%;top:32%;bottom:32%;border:4px solid #fff;border-radius:14px;box-shadow:0 0 0 999px rgba(6,26,20,.45);transition:border-color .15s}
+.aim.hit{border-color:#5ff0ae}
+.frame23{position:absolute;left:50%;top:5%;bottom:19%;aspect-ratio:2/3;transform:translateX(-50%);border:4px solid #fff;border-radius:6px;box-shadow:0 0 0 999px rgba(6,26,20,.4)}
+.camtip{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#fff;font-size:15px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.8);padding:0 12px}
 .cam.capture .camtip{bottom:auto;top:calc(81% - 26px)}
-.camoff{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:#fff;background:linear-gradient(160deg,#2546f0,#14278f)}
-.camoff h2{margin:0 0 6px;font-size:22px}
-.camoff p{margin:0 0 16px;opacity:.9;font-size:15px}
-.camoff .btn{background:#fff;color:#111;border:0;min-height:56px;padding:0 28px;font-size:18px;border-radius:14px}
+.camoff{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center;color:var(--panel-ink);background:var(--panel)}
+.camoff p{margin:0;font-size:15px;line-height:1.45;max-width:19em}
+.camoff p:empty{display:none}
+.camoff .btn{background:#cf3216;color:#fff;border-color:#cf3216;min-height:56px;padding:0 34px;font:900 20px/1 var(--round)}
+.code{position:relative;width:min(230px,64%);height:74px;background:#fff;border-radius:6px;padding:10px 14px;flex:0 1 auto}
+.code i{display:block;height:100%;background:repeating-linear-gradient(90deg,#10372c 0 3px,transparent 3px 5px,#10372c 5px 6px,transparent 6px 10px,#10372c 10px 14px,transparent 14px 16px,#10372c 16px 18px,transparent 18px 23px)}
+.code::after{content:"";position:absolute;left:-14px;right:-14px;top:50%;height:3px;background:#ff4a2a;animation:scan 2.6s ease-in-out infinite}
+@keyframes scan{0%,100%{transform:translateY(-26px)}50%{transform:translateY(24px)}}
 .camtools{position:absolute;top:10px;right:10px;display:flex;gap:8px}
-.camtools button{min-height:40px;padding:0 12px;border-radius:99px;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:14px}
+.camtools button{min-height:44px;padding:0 16px;border-radius:99px;border:0;background:rgba(6,26,20,.7);color:#fff;font-size:14px;font-weight:600}
 .shutterbar{position:absolute;left:0;right:0;bottom:12px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px}
-.shutter{width:70px;height:70px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.35)}
+.shutter{width:70px;height:70px;border-radius:50%;border:5px solid #fff;background:#cf3216}
 .shutter:active{background:#fff}
-.shutterbar .txt{justify-self:start;min-height:44px;padding:0 16px;border-radius:99px;border:0;background:rgba(0,0,0,.55);color:#fff}
-.under{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 0;flex-wrap:wrap}
-.link{background:none;border:0;color:var(--acc);font-weight:600;padding:8px 0;min-height:44px}
+.shutterbar .txt{justify-self:start;min-height:44px;padding:0 16px;border-radius:99px;border:0;background:rgba(6,26,20,.7);color:#fff}
+.under{display:flex;justify-content:center;margin:4px 0 0}
+.link{background:none;border:0;color:var(--ink);font-weight:600;padding:8px;min-height:44px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-color:var(--acc)}
 
 /* 剛掃到 */
-.last{margin:12px 0 0;border-radius:16px;padding:14px;background:var(--card);border:1px solid var(--line);display:none}
+.last{margin:12px 0 0;border-radius:18px;padding:16px;background:var(--card);display:none}
 .last.on{display:block}
-.last .hd{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:start}
-.last h3{margin:0;font:700 18px/1.3 "Songti TC","Noto Serif TC",serif}
-.meta{color:var(--mute);font-size:14px;margin:2px 0}
-.state{font-weight:700;font-size:14px;margin:0 0 4px}
+.last .hd{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;align-items:start}
+.last h3{margin:0 0 4px;font-size:21px;line-height:1.25;overflow-wrap:anywhere}
+.meta{color:var(--mute);font-size:14px;margin:2px 0;overflow-wrap:anywhere}
+.state{font-weight:700;font-size:15px;margin:0 0 6px}
 .state.ok{color:var(--ok)}.state.warn{color:var(--warn)}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 form.bib{display:grid;gap:10px;margin-top:12px}
 label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
-input[type=text],input[type=search],input[type=url],input[type=password],select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 12px;font-size:16px;width:100%}
+label.btn{display:inline-flex;font-size:16px;color:var(--ink)}
+input[type=text],input[type=search],input[type=url],input[type=password],select,textarea{min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--field);color:var(--ink);padding:8px 12px;font-size:16px;width:100%}
+input[type=search]{border-radius:99px;padding:8px 18px;-webkit-appearance:none;appearance:none}
+input::placeholder{color:var(--mute);opacity:.85}
 textarea{min-height:64px;resize:vertical}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .check{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:16px;min-height:44px}
@@ -68,46 +82,73 @@ textarea{min-height:64px;resize:vertical}
 .busy{display:flex;align-items:center;gap:12px;font-weight:600}
 .spin{width:22px;height:22px;flex:none;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-.pv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:start;margin-top:10px}
-.pv img{width:100%;border-radius:3px 8px 8px 3px;box-shadow:0 6px 14px -8px rgba(0,0,0,.5);display:block}
+.pv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:start;margin-top:10px}
+.pv img{width:100%;border-radius:2px;display:block}
 
-/* 書架 */
-.shelfhead{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:26px 0 12px}
-.shelfhead h2{margin:0;font:700 22px/1.2 "Songti TC","Noto Serif TC",serif}
+/* 書架：每本書站在一條鐵層板上 */
+.shelfhead{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:30px 0 12px}
+.shelfhead h2{margin:0;font-size:28px;line-height:1.1}
+.count{color:var(--mute);font-size:15px;font-weight:600;margin:2px 0 0;font-variant-numeric:tabular-nums}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{min-height:36px;border-radius:99px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:14px}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px 12px;padding:4px 0 24px}
-.book{border:0;background:none;padding:0;text-align:start;display:grid;gap:6px}
-.cover{aspect-ratio:2/3;border-radius:3px 8px 8px 3px;padding:10px 8px 8px 14px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.08),0 6px 14px -8px rgba(0,0,0,.45)}
-.cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:rgba(0,0,0,.18)}
-.cover.photo{padding:0;background:var(--card)}
-.cover.photo::before{display:none}
-.cover.photo img{width:100%;height:100%;object-fit:cover;display:block}
-.cover b{font:900 14px/1.25 "Songti TC","Noto Serif TC",serif;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
-.cover i{font-style:normal;font-size:12px;opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.cover.todo{background:repeating-linear-gradient(135deg,var(--card) 0 10px,var(--bg) 10px 20px)!important;color:var(--mute)!important;border:2px dashed var(--line)}
-.tag{position:absolute;right:5px;bottom:5px;font-size:11px;font-weight:700;background:rgba(255,255,255,.92);color:#111;border-radius:99px;padding:1px 7px}
-.book small{font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.empty{border:2px dashed var(--line);border-radius:16px;padding:24px;text-align:center;color:var(--mute);grid-column:1/-1}
-dialog{border:0;border-radius:18px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:rgba(0,0,0,.45)}
-.dlg{padding:18px;display:grid;gap:12px}
-.dlg h3{margin:0;font:700 20px/1.3 "Songti TC","Noto Serif TC",serif}
-.dlg h4{margin:8px 0 0;font-size:16px}
-.note{font-size:13px;color:var(--mute);margin:0}
-.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100vw - 32px);z-index:9}
+.chip{min-height:40px;border-radius:99px;border:2px solid var(--ink);background:transparent;padding:0 14px;font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:22px 0;padding:8px 0 28px;overflow-x:clip}
+.book{border:0;background:none;padding:0;text-align:start;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.book .cover{margin:0 7px;transition:transform .18s}
+.book:hover .cover{transform:translateY(-5px)}
+.board{display:block;height:12px;background:var(--board);border-bottom:4px solid var(--board-lip)}
+.book:last-child .board{margin-right:-100vw}
+.book small{font-size:13px;line-height:1.35;height:2.7em;margin:7px 7px 0;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.empty{padding:26px 20px 30px;text-align:center;grid-column:1/-1;border-bottom:16px solid var(--board);font-weight:600}
+
+/* 系統產生的書封，四種版型，直排書名 */
+.cover{aspect-ratio:2/3;border-radius:2px;position:relative;overflow:hidden;container-type:inline-size;background:var(--c);color:var(--k)}
+.cover::before{content:"";position:absolute;inset:0 auto 0 0;width:5%;background:rgba(0,0,0,.16);z-index:1}
+.cover b{position:absolute;writing-mode:vertical-rl;font:900 14px/1.18 var(--ming);font-size:var(--fs);overflow:hidden;letter-spacing:.02em}
+.cover i{position:absolute;writing-mode:vertical-rl;font:600 10px/1.2 var(--round);font-size:9cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cover.v0 b{top:8%;right:9%;max-height:84%;max-width:62%}
+.cover.v0 i{bottom:7%;left:13%;max-height:55%}
+.cover.v0::after{content:"";position:absolute;left:0;top:0;width:32%;height:100%;border-right:2px solid var(--k);opacity:.45}
+.cover.v1 b{top:6%;left:13%;max-height:74%;max-width:58%;background:#fff;color:#1b1b1b;padding:5cqw 3cqw;box-shadow:0 0 0 1px #1b1b1b inset}
+.cover.v1 i{bottom:7%;right:9%;max-height:60%}
+.cover.v2 b{top:52%;left:53%;transform:translate(-50%,-50%);max-height:76cqw;max-width:60%;font-family:var(--round);color:var(--ak)}
+.cover.v2 i{writing-mode:horizontal-tb;bottom:4%;left:12%;right:7%;text-align:center;text-overflow:ellipsis}
+.cover.v2::after{content:"";position:absolute;width:96%;aspect-ratio:1;border-radius:50%;left:5%;top:20%;background:var(--a);z-index:0}
+.cover.v2 b,.cover.v2 i{z-index:1}
+.cover.v3{background:linear-gradient(var(--a) 0 34%,var(--c) 34%)}
+.cover.v3 b{top:39%;right:9%;max-height:56%;max-width:66%;font-family:var(--round)}
+.cover.v3 i{top:7%;right:10%;max-height:26%;color:var(--ak)}
+.cover.latin b,.cover.latin i{writing-mode:horizontal-tb}
+.cover.v1:has(.tag) i{bottom:32%}
+.cover.v2:has(.tag) i{right:38%}
+.cover.latin b{overflow-wrap:break-word;hyphens:auto;left:13%;right:8%;max-width:none;transform:none;font-size:14cqw;line-height:1.1;text-align:left}
+.cover.latin i{left:13%;right:8%;text-overflow:ellipsis;text-align:left}
+.cover.photo{aspect-ratio:auto;container-type:normal;background:none}
+.cover.photo img{width:100%;height:auto;display:block}
+.cover.todo{background:transparent;color:var(--ink);border:2px dashed var(--mute)}
+.cover.todo::before{display:none}
+.cover.todo b{inset:auto;top:10%;left:50%;transform:translateX(-50%);font-family:var(--round);font-size:18cqw}
+.cover.todo i{display:none}
+.tag{position:absolute;right:5%;bottom:4%;z-index:2;font:900 12px/1 var(--round);background:#fff;color:#b3280f;border:2px solid #b3280f;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;transform:rotate(-12deg)}
+
+dialog{border:0;border-radius:22px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(6,26,20,.6)}
+.dlg{padding:20px;display:grid;gap:12px}
+.dlg h3{margin:0;font-size:24px;line-height:1.2}
+.dlg h4{margin:10px 0 0;font-size:18px}
+.note{font-size:14px;color:var(--mute);margin:0}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-size:15px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100vw - 32px);z-index:9}
 .toast.on{opacity:1}
-footer{color:var(--mute);font-size:13px;padding:12px 0 32px;border-top:1px solid var(--line)}
-footer p{margin:6px 0}
-@media (prefers-reduced-motion:reduce){.toast,.aim{transition:none}.spin{animation-duration:3s}}
+footer{color:var(--mute);font-size:13px;padding:4px 0 32px}
+footer p{margin:6px 0;max-width:44em}
+@media (prefers-reduced-motion:reduce){.toast,.aim,.book .cover{transition:none}.spin{animation-duration:3s}.code::after{animation:none}}
 @media(max-width:400px){.g2{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
- <div><h1>我的書櫃</h1><p class="count" id="count">讀取中…</p></div>
+ <h1>我的書櫃</h1>
  <button class="btn small" id="menuBtn" type="button">備份／設定</button>
 </header>
 
@@ -119,9 +160,10 @@ footer p{margin:6px 0}
  <div class="camtools" id="camtools" hidden><button type="button" id="torchBtn" hidden>手電筒</button><button type="button" id="stopBtn">暫停</button></div>
  <div class="shutterbar" id="shutterbar" hidden><button class="txt" type="button" id="capCancel">取消</button><button class="shutter" type="button" id="shutter" aria-label="拍照"></button><span></span></div>
  <div class="camoff" id="camoff">
-  <div><h2>掃條碼，建書櫃</h2><p>鏡頭對準書背的條碼，對到就會「嗶」一聲自動加入。</p>
+  <div class="code" aria-hidden="true"><i></i></div>
+  <p>對準書背條碼，聽到「嗶」就收進書櫃</p>
   <button class="btn" id="startBtn" type="button">開始掃描</button>
-  <p id="camErr" style="margin:14px 0 0;font-size:14px"></p></div>
+  <p id="camErr" role="alert"></p>
  </div>
 </section>
 <input type="file" id="photoFile" accept="image/*" capture="environment" hidden>
@@ -133,7 +175,7 @@ footer p{margin:6px 0}
 <section class="last" id="last" aria-live="polite"></section>
 
 <div class="shelfhead">
- <h2>書架</h2>
+ <div><h2>書架</h2><p class="count" id="count">讀取中…</p></div>
  <div class="chips"><button class="chip" type="button" id="todoChip" aria-pressed="false" hidden></button><button class="chip" type="button" id="nocoverChip" aria-pressed="false" hidden></button></div>
 </div>
 <input type="search" id="q" placeholder="搜尋書名、作者、譯者、ISBN、位置" aria-label="搜尋書架">
@@ -246,11 +288,17 @@ async function loadCovers() {
 function coverHTML(b) {
   const tag = b.lendable ? '<span class="tag">可借</span>' : '';
   if (b.hasCover && coverURL[b.id]) return `<div class="cover photo"><img src="${coverURL[b.id]}" alt="" loading="lazy">${tag}</div>`;
-  if (!b.title) return `<div class="cover todo"><b>待補書名</b><i>${esc(b.isbn)}</i></div>`;
-  const pal = ['#2546f0', '#d9381e', '#0f7b6c', '#f2b705', '#7a3cff', '#e85d9b', '#6b3e26', '#0aa0d6', '#c97a00', '#3f6b2a', '#a3123a', '#2f4858'];
+  if (!b.title) return `<div class="cover todo"><b>待補書名</b></div>`;
+  // [底色, 字色, 配色, 配色上的字色]
+  const pal = [['#c8371b', '#fff3df', '#f0b429', '#2a1500'], ['#f0b429', '#2a1a00', '#c8371b', '#fff'], ['#17456b', '#f4ecd8', '#e88fa6', '#2b0a14'], ['#e88fa6', '#3a0a18', '#f7e3b0', '#3a0a18'], ['#f3ead2', '#1d2b26', '#e2674a', '#2a0a02'], ['#5b3a78', '#f7e9ff', '#f0b429', '#2a1500'], ['#2b2b2b', '#f5f1e6', '#c8371b', '#fff'], ['#7a8f2a', '#14180a', '#f3ead2', '#14180a'], ['#7d2438', '#ffe9e0', '#6fb3c9', '#06222c'], ['#6fb3c9', '#06222c', '#f3ead2', '#06222c']];
   let h = 2166136261; for (const ch of (b.isbn || '') + b.title) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0;
-  const bg = pal[h % pal.length], fg = ['#f2b705', '#0aa0d6'].includes(bg) ? '#111' : '#fff';
-  return `<div class="cover" style="background:${bg};color:${fg}"><b>${esc(b.title)}</b><i>${esc(shortAuthor(b.author))}</i>${tag}</div>`;
+  const [c, k, a, ak] = pal[h % pal.length], v = (h >>> 8) % 4;
+  let t = b.title.split(/[=＝]/)[0].trim() || b.title;
+  const latin = !/[\u3040-\u30ff\u3400-\u9fff]/.test(t), n = [...t].length, max = latin ? 60 : 22;
+  if (n > max) t = [...t].slice(0, max - 1).join('') + '…';
+  const fs = n <= 4 ? 25 : n <= 7 ? 18 : n <= 14 ? 14 : 11.5;
+  const who = shortAuthor(b.author).replace(/^[／/\s]+/, '').replace(/^([\u3040-\u9fff・．.]+)[,，、].*$/, '$1').replace(/[（(].*$/, '').replace(/(著|作|編著|主編)$/, '').trim();
+  return `<div class="cover v${v}${latin ? ' latin' : ''}" style="--c:${c};--k:${k};--a:${a};--ak:${ak};--fs:${+(fs * [1, .88, .72, .8][v]).toFixed(1)}cqw"><b>${esc(t)}</b><i>${esc(who)}</i>${tag}</div>`;
 }
 
 // ---------- 掃到一本書 ----------
@@ -574,8 +622,8 @@ function render() {
   const q = $('q').value.trim().toLowerCase().replace(/-/g, '');
   let list = filter === 'todo' ? books.filter(b => !b.title) : filter === 'nocover' ? books.filter(b => !b.hasCover) : books;
   if (q) list = list.filter(b => [b.title, b.author, b.publisher, b.isbn, b.location, b.note].join(' ').toLowerCase().includes(q));
-  $('shelf').innerHTML = list.length ? list.map(b => `<button class="book" type="button" data-id="${esc(b.id)}">${coverHTML(b)}<small>${esc(b.title ? (b.hasCover ? b.title : shortAuthor(b.author) || b.publisher) : '點一下補書名')}</small></button>`).join('')
-    : `<div class="empty">${books.length ? '沒有符合的書。' : '書架是空的。按上面的「開始掃描」，對準第一本書的條碼。'}</div>`;
+  $('shelf').innerHTML = list.length ? list.map(b => `<button class="book" type="button" data-id="${esc(b.id)}">${coverHTML(b)}<span class="board"></span><small>${esc(b.title || '點一下補書名')}</small></button>`).join('')
+    : `<div class="empty">${books.length ? '沒有符合的書。' : '書架還空著，掃第一本書放上來吧'}</div>`;
 }
 $('shelf').onclick = e => { const el = e.target.closest('.book'); if (el) openEdit(books.find(b => b.id === el.dataset.id)); };
 $('q').oninput = render;
