@@ -388,27 +388,36 @@ function coverHTML(b) {
 }
 
 // ---------- 掃到一本書 ----------
-let lastCode = '', lastAt = 0, handling = false;
+// hold：正在讀照片或等使用者確認，這時不掃條碼，免得把確認畫面蓋掉
+let lastCode = '', lastAt = 0, handling = false, hold = false, reading = false, missing = '';
 async function onIsbn(isbn, fromCamera) {
   if (handling || capturing) return;
+  if (hold) { if (!fromCamera) toast('先存好或放棄下面這本，再查下一本'); return; }
   const now = Date.now();
-  if (fromCamera && isbn === lastCode && now - lastAt < 4000) return;
-  lastCode = isbn; lastAt = now; handling = true;
+  // 同一本書一直在鏡頭前只算一次；移開 3 秒以上再掃才算重掃
+  if (fromCamera && isbn === lastCode && now - lastAt < 3000) { lastAt = now; return; }
+  lastCode = isbn; lastAt = now;
   if (fromCamera) feedback();
+  if (isbn === missing) { toast('這本已經掃到了，請拍版權頁或先存 ISBN'); return; }
+  handling = true;
   try {
     const have = books.filter(b => b.isbn === isbn);
     if (have.length) { showDup(isbn, have[0]); return; }
     let rec = null;
     try { rec = await lookup(isbn); } catch (e) { showLast(`<p class="state warn">連不上網路，查不到書目</p><p class="meta">ISBN ${esc(isbn)}</p><div class="row"><button class="btn pri" type="button" id="todoBtn">先存 ISBN，之後再補</button></div>`); $('todoBtn').onclick = () => { const b = addBook(isbn, null); showAdded(b); }; return; }
+    if (capturing || hold) { lastCode = ''; return; }
     if (rec) { const b = addBook(isbn, rec); showAdded(b, rec.unverified ? '✓ 已加入（書目由其他使用者提供，請看一下對不對）' : undefined); }
     else showMissing(isbn);
   } finally { handling = false; }
 }
 
-function showLast(html) { const e = $('last'); e.innerHTML = html; e.classList.add('on'); }
-function hideLast() { $('last').classList.remove('on'); $('last').innerHTML = ''; }
+// 書多半還在鏡頭前，要移開再掃才算下一次
+function sawCode(isbn) { lastCode = isbn; lastAt = Date.now(); }
+function showLast(html, keep = false) { hold = keep; missing = ''; camUI(); const e = $('last'); e.innerHTML = html; e.classList.add('on'); }
+function hideLast() { hold = false; missing = ''; camUI(); $('last').classList.remove('on'); $('last').innerHTML = ''; }
 
 function showAdded(b, msg = '✓ 已加入書櫃') {
+  sawCode(b.isbn);
   showLast(`<div class="hd"><div>${coverHTML(b)}</div><div>
     <p class="state ok">${esc(msg)}</p>
     <h3>${esc(b.title || '待補書名')}</h3>
@@ -418,8 +427,11 @@ function showAdded(b, msg = '✓ 已加入書櫃') {
     ${b.title || !aiReady() ? '' : '<div class="step"><div><b>拍版權頁</b><p>AI 讀出書名、作者、出版社，建立書目</p></div><button class="btn small pri" type="button" id="pageBtn">拍版權頁</button></div>'}
     ${b.hasCover ? '' : '<div class="step"><div><b>拍書封</b><p>收集封面照片，放上你的書架</p></div><button class="btn small" type="button" id="shootBtn">拍書封</button></div>'}
     <div class="row"><button class="btn small ghost" type="button" id="undoBtn">不對，取消這本</button><button class="btn small" type="button" id="moreBtn">補書況、位置</button></div>`);
-  $('undoBtn').onclick = async () => { books = books.filter(x => x.id !== b.id); persist(); if (b.hasCover) await delCover(b.id); render(); hideLast(); lastCode = ''; toast('已取消'); };
+  $('undoBtn').onclick = async () => { books = books.filter(x => x.id !== b.id); persist(); if (b.hasCover) await delCover(b.id); render(); hideLast(); sawCode(b.isbn); toast('已取消'); };
   $('moreBtn').onclick = () => openEdit(b);
+  bindShots(b);
+}
+function bindShots(b) {
   if ($('shootBtn')) $('shootBtn').onclick = () => beginCapture({ kind: 'cover', isbn: b.isbn, bookId: b.id });
   if ($('pageBtn')) $('pageBtn').onclick = () => beginCapture({ kind: 'page', isbn: b.isbn, bookId: b.id });
 }
@@ -428,8 +440,11 @@ function showDup(isbn, b) {
   showLast(`<div class="hd"><div>${coverHTML(b)}</div><div>
     <p class="state warn">書櫃裡已經有這本</p>
     <h3>${esc(b.title || '待補書名')}</h3><p class="meta">ISBN ${esc(isbn)}</p></div></div>
+    ${b.title || !aiReady() ? '' : '<div class="step"><div><b>拍版權頁</b><p>AI 讀出書名、作者、出版社，建立書目</p></div><button class="btn small pri" type="button" id="pageBtn">拍版權頁</button></div>'}
+    ${b.hasCover ? '' : '<div class="step"><div><b>拍書封</b><p>收集封面照片，放上你的書架</p></div><button class="btn small" type="button" id="shootBtn">拍書封</button></div>'}
     <div class="row"><button class="btn small" type="button" id="againBtn">我有第二本，再加一本</button></div>`);
   $('againBtn').onclick = () => { const c = addBook(isbn, b); showAdded(c); };
+  bindShots(b);
 }
 
 function showMissing(isbn) {
@@ -445,6 +460,7 @@ function showMissing(isbn) {
     ${shareBox()}
     <div class="row" style="margin:0"><button class="btn pri" type="submit">存起來</button></div>
    </form></details>`);
+  missing = isbn; sawCode(isbn);
   if ($('loginBtn')) $('loginBtn').onclick = () => signIn(isbn);
   if ($('readBtn')) $('readBtn').onclick = () => beginCapture({ kind: 'page', isbn, bookId: null });
   $('laterBtn').onclick = () => { const b = addBook(isbn, null); showAdded(b); };
@@ -483,9 +499,9 @@ function camUI() {
   const on = !!stream, cap = !!capturing;
   $('camoff').hidden = on; $('cam').classList.toggle('capture', on && cap); $('cam').classList.toggle('page', on && cap && capturing.kind === 'page');
   $('capname').hidden = !on || !cap; if (cap) $('capname').textContent = capturing.kind === 'page' ? '拍版權頁：建立書目' : '拍書封：收集封面照片';
-  $('aim').hidden = !on || cap; $('frame').hidden = !on || !cap; $('shutterbar').hidden = !on || !cap;
+  $('aim').hidden = !on || cap || hold; $('frame').hidden = !on || !cap; $('shutterbar').hidden = !on || !cap;
   $('camtip').hidden = !on; $('camtools').hidden = !on || cap;
-  $('camtip').textContent = cap ? (capturing.kind === 'page' ? '整頁放進框裡，字要清楚' : '封面四邊對齊框線') : '把書背的條碼放進框裡';
+  $('camtip').textContent = cap ? (capturing.kind === 'page' ? '整頁放進框裡，字要清楚' : '封面四邊對齊框線') : reading ? '正在讀照片，先不用掃' : hold ? '先確認下面的內容，再掃下一本' : '把書背的條碼放進框裡';
 }
 async function startCam() {
   $('camErr').textContent = '';
@@ -512,15 +528,20 @@ function stopCam() {
   if (stream) stream.getTracks().forEach(t => t.stop());
   stream = null; $('video').srcObject = null; camUI();
 }
+let fails = 0;
 async function tick() {
   if (!running) return;
-  const v = $('video');
-  if (!busy && !capturing && v.readyState >= 2) {
+  const v = $('video'), track = stream && stream.getVideoTracks()[0];
+  if (track && track.readyState === 'ended') { stopCam(); $('camErr').textContent = '相機中斷了，請再按一次「開始掃描」。'; return; }
+  if (v.paused) v.play().catch(() => {});
+  if (!busy && !capturing && !hold && v.readyState >= 2 && !document.querySelector('dialog[open]')) {
     busy = true;
     try {
-      const codes = await detector.detect(v);
+      // 辨識卡住或連續出錯就換一個新的辨識器，不讓掃描整個停掉
+      const codes = await Promise.race([detector.detect(v), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 5000))]);
+      fails = 0;
       for (const c of codes) { const i = to13(c.rawValue); if (i) { onIsbn(i, true); break; } }
-    } catch (e) {}
+    } catch (e) { if (e.message === 'slow' || ++fails >= 8) { fails = 0; try { detector = await makeDetector(); } catch (e) {} } }
     busy = false;
   }
   setTimeout(tick, 120);
@@ -533,6 +554,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && run
 
 // ---------- 拍照：書封／版權頁 ----------
 async function beginCapture(target) {
+  if (reading) { toast('還在讀上一張照片，請等一下'); return; }
   capturing = target;
   if (!stream && !(await startCam())) { capturing = null; $('photoFile').click(); photoTarget = target; return; }
   camUI(); $('cam').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -577,7 +599,7 @@ async function askClaude(src, purpose) {
   const { data: { session: s } } = await sb.auth.getSession(); if (!s) throw new Error('登入過期了，請重新登入');
   const { c, k } = scaled(src, 1456);
   const image = await b64(await blobOf(c, 'image/jpeg', 0.88));
-  const r = await fetch(`${SB_URL}/functions/v1/read-photo`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: `Bearer ${s.access_token}` }, body: JSON.stringify({ purpose, image, media_type: 'image/jpeg', width: c.width, height: c.height }) });
+  const r = await fetch(`${SB_URL}/functions/v1/read-photo`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: `Bearer ${s.access_token}` }, body: JSON.stringify({ purpose, image, media_type: 'image/jpeg', width: c.width, height: c.height }), signal: AbortSignal.timeout(90000) }).catch(e => { throw new Error(e.name === 'TimeoutError' ? '等太久沒有回應' : '連不上網路'); });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || (r.status === 401 ? '登入過期了，請重新登入' : `後端錯誤 ${r.status}`));
   if (me && me.ai_left > 0) { me.ai_left--; acctUI(); }
@@ -588,10 +610,12 @@ async function askClaude(src, purpose) {
 // 版權頁：只讀書目，照片不留。書封：只裁切存圖，不動書目（AI 只用來找四個角）。
 async function processShot(src, guide, target) {
   const page = target.kind === 'page';
-  showLast(`<div class="busy"><span class="spin"></span>${page ? '正在讀版權頁，大約 10 秒…' : aiReady() ? '正在裁切書封，大約 10 秒…' : '正在裁切書封…'}</div>`);
+  reading = true;
+  showLast(`<div class="busy"><span class="spin"></span>${page ? '正在讀版權頁，大約 10 秒…' : aiReady() ? '正在裁切書封，大約 10 秒…' : '正在裁切書封…'}</div>`, true);
   $('last').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   let info = null, err = '';
   try { info = await askClaude(src, target.kind); } catch (e) { err = e.message || '讀取失敗'; }
+  reading = false;
   if (page) { showPageReview(target, info, err); return; }
   if (info && info.kind === 'copyright_page') { showWrongShot(target); return; }
   const corners = info && validQuad(info.corners, src) ? info.corners : guide || [{ x: 0, y: 0 }, { x: src.width, y: 0 }, { x: src.width, y: src.height }, { x: 0, y: src.height }];
@@ -659,9 +683,17 @@ function whiteBalance(d) {
 const joinAuthors = a => (a || []).filter(x => x && x.name).map(x => x.name + (x.role || '著')).join('; ');
 function showWrongShot(target) {
   showLast(`<p class="state warn">這張看起來是版權頁，不是書封</p><p class="meta">書封請拍書的正面。這張照片沒有存。</p>
-   <div class="row"><button class="btn pri" type="button" id="revRetake">重拍書封</button></div>`);
+   <div class="row"><button class="btn pri" type="button" id="revRetake">重拍書封</button><button class="btn ghost" type="button" id="revDrop">不拍了</button></div>`, true);
   $('revRetake').onclick = () => beginCapture(target);
+  $('revDrop').onclick = () => dropShot(target);
 }
+// 放棄這張照片，回到這本書原來的畫面，不用重掃
+function dropShot(target) {
+  const b = target.bookId && books.find(x => x.id === target.bookId);
+  if (b) showAdded(b, '沒有更改這本書'); else showMissing(target.isbn);
+  toCam();
+}
+const toCam = () => { if (stream) $('cam').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
 // 版權頁 → 確認書目
 function showPageReview(target, info, err) {
@@ -686,9 +718,10 @@ function showPageReview(target, info, err) {
     <div class="g2"><label>出版社<input type="text" id="rPub" value="${esc(v.publisher)}"></label><label>出版年月<input type="text" id="rDate" value="${esc(v.date)}"></label></div>
     <p class="meta">ISBN ${esc(target.isbn)}</p>
     ${seen && seen !== target.isbn ? '' : shareBox()}
-    <div class="row" style="margin:0"><button class="btn pri" type="submit">存書目</button><button class="btn" type="button" id="revRetake">重拍版權頁</button></div>
-   </form>`);
+    <div class="row" style="margin:0"><button class="btn pri" type="submit">存書目</button><button class="btn" type="button" id="revRetake">重拍版權頁</button><button class="btn ghost" type="button" id="revDrop">放棄</button></div>
+   </form>`, true);
   $('revRetake').onclick = () => beginCapture(target);
+  $('revDrop').onclick = () => dropShot(target);
   $('revForm').onsubmit = e => {
     e.preventDefault();
     const rec = { title: $('rTitle').value.trim(), author: $('rAuthor').value.trim(), publisher: $('rPub').value.trim(), date: $('rDate').value.trim(), edition: v.edition, source: info ? 'ai' : 'manual' };
@@ -699,14 +732,14 @@ function showPageReview(target, info, err) {
       if (changed) Object.assign(b, rec, { source: b.source === 'ncl' ? 'edited' : rec.source });
       persist(); render();
     } else b = addBook(target.isbn, rec.title ? rec : null);
-    showAdded(b, target.bookId ? '✓ 書目已更新' : '✓ 已加入書櫃');
+    showAdded(b, target.bookId ? '✓ 書目已更新' : '✓ 已加入書櫃'); toCam();
     if (share) contribute(target.isbn, rec, { evidence: info ? 'copyright' : 'manual', isbn_seen: seen || '', ai_payload: info || null, edited_by_user: !!info && ['title', 'author', 'publisher', 'date'].some(k => rec[k] !== v[k]) });
   };
 }
 
 // 書封 → 確認照片與授權
 function showCoverReview(target, blob) {
-  if (!blob) { showLast('<p class="state warn">書封裁切失敗，請重拍</p><div class="row"><button class="btn pri" type="button" id="revRetake">重拍書封</button></div>'); $('revRetake').onclick = () => beginCapture(target); return; }
+  if (!blob) { showLast('<p class="state warn">書封裁切失敗，請重拍</p><div class="row"><button class="btn pri" type="button" id="revRetake">重拍書封</button><button class="btn ghost" type="button" id="revDrop">不拍了</button></div>', true); $('revRetake').onclick = () => beginCapture(target); $('revDrop').onclick = () => dropShot(target); return; }
   const url = URL.createObjectURL(blob);
   showLast(`<p class="state ok">確認書封</p>
    <div class="pv"><img src="${url}" alt="裁切後的書封"><div><p class="meta">四邊有切齊、字看得清楚就可以存。</p></div></div>
@@ -714,7 +747,8 @@ function showCoverReview(target, blob) {
     <label class="check"><input type="checkbox" id="revShare"> <span>我願意授權圖書館共用我拍的這張照片</span></label>
     <ul><li>照片是我自己拍的，不是從網路抓的。</li><li>授權的是我拍的照片；封面設計的著作權仍屬於原本的權利人。</li><li>共用功能還沒開放，現在照片不會公開。開放時會先請你確認正式條款，才會上傳。</li><li>不勾也能存。之後可以點書架上的書更改。</li></ul>
    </div>
-   <div class="row"><button class="btn pri" type="button" id="revSave">存書封</button><button class="btn" type="button" id="revRetake">重拍書封</button></div>`);
+   <div class="row"><button class="btn pri" type="button" id="revSave">存書封</button><button class="btn" type="button" id="revRetake">重拍書封</button><button class="btn ghost" type="button" id="revDrop">不存</button></div>`, true);
+  $('revDrop').onclick = () => { URL.revokeObjectURL(url); dropShot(target); };
   $('revRetake').onclick = () => { URL.revokeObjectURL(url); beginCapture(target); };
   $('revSave').onclick = async () => {
     const b = books.find(x => x.id === target.bookId); if (!b) { hideLast(); return; }
@@ -722,7 +756,7 @@ function showCoverReview(target, blob) {
     try { await putCover(b.id, blob); } catch (e) { toast('儲存失敗：手機空間可能不足'); return; }
     b.hasCover = true; if (share) b.coverShare = ymd(Date.now()); else delete b.coverShare;
     persist(); render(); URL.revokeObjectURL(url);
-    showAdded(b, '✓ 書封已存');
+    showAdded(b, '✓ 書封已存'); toCam();
   };
 }
 
