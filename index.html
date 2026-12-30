@@ -106,6 +106,13 @@ textarea{min-height:64px;resize:vertical}
 .board{display:block;height:12px;background:var(--board);border-bottom:4px solid var(--board-lip)}
 .book:last-child .board{margin-right:-100vw}
 .book small{font-size:13px;line-height:1.35;height:2.7em;margin:7px 7px 0;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+a.chip{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+/* 逛書牆：一面牆露出一排書，放不下的不顯示 */
+.wallcard{display:block;color:inherit;text-decoration:none;margin:26px 0 0}
+.wallcard h2{margin:0;font-size:24px;line-height:1.2;overflow-wrap:anywhere}
+.wallcard p{margin:2px 0 0;overflow-wrap:anywhere}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));grid-template-rows:auto;grid-auto-rows:0;gap:0;overflow:hidden;padding-top:12px}
+.strip .cover{margin:0 5px}
 .empty{padding:26px 20px 30px;text-align:center;grid-column:1/-1;border-bottom:16px solid var(--board);font-weight:600}
 
 /* 系統產生的書封，四種版型，直排書名 */
@@ -181,7 +188,7 @@ footer p{margin:6px 0;max-width:44em}
 
 <div class="shelfhead">
  <div><h2>書架</h2><p class="count" id="count">讀取中…</p></div>
- <div class="chips"><button class="chip" type="button" id="wallBtn">我的書牆</button><button class="chip" type="button" id="picBtn" hidden>分享書櫃圖</button><button class="chip" type="button" id="todoChip" aria-pressed="false" hidden></button><button class="chip" type="button" id="nocoverChip" aria-pressed="false" hidden></button></div>
+ <div class="chips"><button class="chip" type="button" id="wallBtn">我的書牆</button><a class="chip" href="?walls">逛書牆</a><button class="chip" type="button" id="picBtn" hidden>分享書櫃圖</button><button class="chip" type="button" id="todoChip" aria-pressed="false" hidden></button><button class="chip" type="button" id="nocoverChip" aria-pressed="false" hidden></button></div>
 </div>
 <input type="search" id="q" placeholder="搜尋書名、作者、譯者、ISBN、位置" aria-label="搜尋書架">
 <div class="shelf" id="shelf" style="margin-top:12px"></div>
@@ -202,13 +209,26 @@ footer p{margin:6px 0;max-width:44em}
 <p class="count" id="wCount">讀取中…</p>
 <input type="search" id="wq" placeholder="搜尋這面書牆" aria-label="搜尋這面書牆" style="margin-top:14px" hidden>
 <div class="shelf" id="wShelf" style="margin-top:12px"></div>
-<div class="row" style="margin:0 0 20px"><a class="btn pri" href="./" style="text-decoration:none">做一面我的書牆</a></div>
+<div class="row" style="margin:0 0 20px"><a class="btn pri" href="./" style="text-decoration:none">做一面我的書牆</a><a class="btn" href="?walls" style="text-decoration:none;color:inherit">逛其他書牆</a></div>
 <footer><p id="wFoot"></p></footer>
+</div>
+
+<div class="wrap" id="browse" hidden>
+<header>
+ <h1><small class="brand">Libratory</small>逛書牆</h1>
+ <a class="btn small" href="./" style="text-decoration:none;color:inherit">我的書櫃</a>
+</header>
+<input type="search" id="bq" maxlength="60" placeholder="找書名、作者、ISBN 或人" aria-label="搜尋所有書牆">
+<p class="count" id="bCount" role="status" style="margin-top:10px">讀取中…</p>
+<div id="bList"></div>
+<div class="row" style="margin:24px 0"><button class="btn" type="button" id="bMore" hidden>看更多</button></div>
+<footer><p>這裡列出選擇公開的書牆，最近加書的在前面。<a href="terms.html#wall">書牆說明</a></p></footer>
 </div>
 
 <dialog id="bookDlg"><form class="dlg" method="dialog">
  <div class="pv"><div id="bCover"></div><div><h3 id="bTitle"></h3><p class="note" id="bMeta" style="margin-top:8px"></p></div></div>
  <p class="note" id="bCredit"></p>
+ <p class="note" id="bWho"></p>
  <div class="row" style="margin:0"><button class="btn" type="submit">關閉</button></div>
 </form></dialog>
 
@@ -221,7 +241,8 @@ footer p{margin:6px 0;max-width:44em}
   <label>公開名稱（3–20 個小寫英文、數字或底線，會用在網址）<input type="text" id="pHandle" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="20" placeholder="例：book_lover"></label>
   <label>顯示名稱（可不填，可用中文）<input type="text" id="pName" maxlength="40" autocomplete="off"></label>
   <div id="wdMore" style="display:grid;gap:12px"><label>一句自我介紹（可不填）<input type="text" id="pBio" maxlength="160" autocomplete="off"></label>
-  <label>Threads 或 Instagram 網址（可不填）<input type="url" id="pContact" maxlength="120" autocomplete="off" placeholder="https://www.threads.com/@…"></label></div>
+  <label>Threads 或 Instagram 網址（可不填）<input type="url" id="pContact" maxlength="120" autocomplete="off" placeholder="https://www.threads.com/@…"></label>
+  <label class="check"><input type="checkbox" id="pListed"> 出現在「逛書牆」，讓大家找得到</label></div>
   <p class="note" id="wdMsg" role="alert" style="color:var(--warn)"></p>
   <div class="row" style="margin:0"><button class="btn pri" type="submit" id="wdSave"></button><button class="btn" type="button" id="wdClose">取消</button><button class="btn ghost" type="button" id="wdOff" style="color:var(--warn)">關閉書牆</button></div>
  </div>
@@ -448,7 +469,7 @@ function coverStyle(b) {
 // ---------- 共用書封 ----------
 // 一次下載整份清單，在手機上比對，所以後端不知道你有哪些書
 const TERMS = '2026-12-30c', WQ = 'withdraw.v1';
-let shared = {}, wallData = null;
+let shared = {}, wallData = null, browseData = null;
 const sharedURL = p => `${SB_URL}/storage/v1/object/public/covers/${p}`;
 async function loadShared() {
   const m = {};
@@ -462,7 +483,7 @@ async function loadShared() {
   } catch (e) { return; }
   shared = m; wallData ? renderWall() : render();
 }
-document.addEventListener('error', e => { const i = e.target.dataset && e.target.dataset.shared; if (!i) return; if (wallData) { const b = wallData.books.find(x => x.isbn === i); if (b?.cover) { b.cover = null; delete shared[i]; renderWall(); } else if (shared[i]) { delete shared[i]; renderWall(); } } else if (shared[i]) { delete shared[i]; render(); } }, true);
+document.addEventListener('error', e => { const i = e.target.dataset && e.target.dataset.shared; if (!i) return; if (browseData) { for (const w of browseData) for (const b of w.books) if (b.isbn === i && e.target.src === sharedURL(b.cover)) b.cover = null; renderBrowse(); } else if (wallData) { const b = wallData.books.find(x => x.isbn === i); if (b?.cover) { b.cover = null; delete shared[i]; renderWall(); } else if (shared[i]) { delete shared[i]; renderWall(); } } else if (shared[i]) { delete shared[i]; render(); } }, true);
 const run = async (fn, args) => { const { data, error } = await sb.rpc(fn, args); if (error) throw error; return data; };
 const dropFiles = async files => { if (files && files.length) { const { error } = await sb.storage.from('covers').remove(files); if (error) throw error; } };
 // reuse：讓其他人使用（署名）；否則只放在自己的書牆。quiet：書牆同步時一次傳很多張，不逐張提示
@@ -518,7 +539,7 @@ const wallOn = () => !!(session && profile?.shelf_public && !me?.banned && wallS
 const myName = () => profile?.display_name?.trim() || profile?.handle || '';
 const wallURL = h => `${location.origin}${location.pathname}?u=${h}`;
 async function loadProfile() {
-  const { data } = await sb.from('profiles').select('handle,display_name,bio,contact_url,shelf_public').eq('id', session.user.id).maybeSingle();
+  const { data } = await sb.from('profiles').select('handle,display_name,bio,contact_url,shelf_public,listed').eq('id', session.user.id).maybeSingle();
   profile = data || null; wallSt = readWall(); queueSync();
 }
 function queueSync() { if (!wallOn()) return; clearTimeout(syncT); syncT = setTimeout(syncWall, 2500); }
@@ -547,9 +568,10 @@ async function saveProfile(more) {
   const h = $('pHandle').value.trim().toLowerCase(), c = $('pContact').value.trim().replace(/[?#].*$/, '');
   if (!/^[a-z0-9_]{3,20}$/.test(h)) throw new Error('公開名稱要 3–20 個小寫英文、數字或底線。');
   if (more && c && !/^https:\/\/(www\.)?(threads\.(net|com)|instagram\.com)\/@?[A-Za-z0-9._]+\/?$/.test(c)) throw new Error('連結只接受 Threads 或 Instagram 的個人頁網址。');
-  const up = { handle: h, display_name: $('pName').value.trim(), ...(more ? { bio: $('pBio').value.trim(), contact_url: c || null, shelf_public: true } : {}) };
-  const { error } = await sb.from('profiles').update(up).eq('id', session.user.id);
+  const up = { handle: h, display_name: $('pName').value.trim(), ...(more ? { bio: $('pBio').value.trim(), contact_url: c || null, shelf_public: true, listed: $('pListed').checked } : {}) };
+  const { data, error } = await sb.from('profiles').update(up).eq('id', session.user.id).select('handle');
   if (error) throw new Error(error.code === '23505' ? '這個公開名稱有人用了，換一個吧。' : error.code === '23514' ? '這個公開名稱不能用，換一個吧。' : '沒有存成功，請稍後再試。');
+  if (!data?.length) throw new Error('沒有存進資料庫，請登出再登入後重試。');
   profile = { ...profile, ...up };
 }
 function openWallDlg(nameOnly) {
@@ -559,7 +581,7 @@ function openWallDlg(nameOnly) {
   $('wdOpen').hidden = nameOnly || !open; $('wdMore').style.display = nameOnly ? 'none' : 'grid'; $('wdOff').hidden = nameOnly || !open; $('wdOff').dataset.armed = ''; $('wdOff').textContent = '關閉書牆';
   if (open) { $('wdState').textContent = here ? '書牆已開啟。之後掃的書會自動放上去。' : '書牆已開啟，但這支手機的書還沒放上去。按下面的「更新書牆」就會加進去。'; $('wdView').href = wallURL(profile.handle); }
   $('wdIntro').textContent = nameOnly ? '別人使用你拍的書封時，會署上這個名稱，並連到你的書牆頁。不必用真名。' : `${here ? '' : `開啟後，這支手機上 ${n} 本書會公開，任何人都看得到。`}會公開：書名、作者、出版社、出版年月、是否可借、你拍的書封。不公開：放在哪裡、書況、備註、電子郵件。單本可以在編輯裡選「不放上我的書牆」。${no ? `沒有 ISBN 或書名的 ${no} 本不會放上去。` : ''}${open ? '改了公開名稱，舊連結會失效。' : ''}`;
-  $('pHandle').value = profile?.handle || ''; $('pName').value = profile?.display_name || ''; $('pBio').value = profile?.bio || ''; $('pContact').value = profile?.contact_url || '';
+  $('pHandle').value = profile?.handle || ''; $('pName').value = profile?.display_name || ''; $('pBio').value = profile?.bio || ''; $('pContact').value = profile?.contact_url || ''; $('pListed').checked = profile?.listed !== false;
   $('wdSave').textContent = nameOnly ? '用這個名稱' : open ? '更新書牆' : '開啟書牆，公開我的書'; $('wdSave').disabled = false; $('wdClose').textContent = open && !nameOnly ? '關掉視窗' : '取消'; $('wdMsg').textContent = '';
   $('wallDlg').showModal();
 }
@@ -598,6 +620,33 @@ const BYSA = '<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-ha
 const report = (isbn, path) => `<a href="terms.html?isbn=${esc(isbn)}&amp;cover=${esc(path)}#report" target="_blank" rel="noopener">檢舉這張書封</a>`;
 const creditHTML = (c, isbn) => `書封照片：<a href="?u=${esc(c.handle)}" target="_blank" rel="noopener">${esc(c.name)}</a>，${BYSA}（只含拍照的部分，不含封面設計）。${report(isbn, c.path)}`;
 
+const whoHas = isbn => `<a href="?walls&amp;q=${esc(isbn)}">看誰的書牆也有這本</a>`;
+
+// 逛書牆：網址加 ?walls，可帶 &q=搜尋字。只用書牆主人自己的書封或系統書封，別人提供的要進書牆才看得到署名
+let bSeq = 0, bT = 0;
+async function loadBrowse(more) {
+  const seq = ++bSeq, q = $('bq').value.trim(); $('bMore').disabled = true; if (!more) $('bCount').textContent = '讀取中…';
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/walls`, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_q: q, p_skip: more ? browseData.length : 0 }) });
+    if (!r.ok) throw new Error(); const rows = await r.json(); if (seq !== bSeq) return;
+    const has = new Set(more ? browseData.map(w => w.handle) : []), page = rows.slice(0, 20).filter(w => !has.has(w.handle));
+    browseData = more ? [...browseData, ...page] : page; $('bMore').hidden = rows.length <= 20; $('bCount').textContent = '';
+    renderBrowse();
+    if (!browseData.length) $('bCount').textContent = q ? '沒有書牆符合。換個關鍵字試試。' : '還沒有人公開書牆，你可以當第一個。';
+    else if (q) $('bCount').textContent = `找到 ${browseData.length}${rows.length > 20 ? ' 面以上' : ' 面'}書牆`;
+  } catch (e) { if (seq === bSeq) $('bCount').textContent = '現在連不上，請稍後再試。'; }
+  if (seq === bSeq) $('bMore').disabled = false;
+}
+function renderBrowse() {
+  $('bList').innerHTML = browseData.map(w => `<a class="wallcard" href="?u=${esc(w.handle)}"><h2>${esc(w.name.trim() || w.handle)}</h2><p class="count">@${esc(w.handle)}・${w.n} 本書${w.hits ? `・符合 ${w.hits} 本` : ''}</p>${w.bio ? `<p>${esc(w.bio)}</p>` : ''}
+   <div class="strip">${w.books.map(b => `<span class="book">${coverHTML(b)}<span class="board"></span></span>`).join('')}</div></a>`).join('');
+}
+function showBrowse(q) {
+  $('mine').hidden = true; $('browse').hidden = false; document.title = '逛書牆｜Libratory'; $('bq').value = q; return loadBrowse();
+}
+$('bq').oninput = () => { clearTimeout(bT); bT = setTimeout(() => { const q = $('bq').value.trim(); history.replaceState(null, '', '?walls' + (q ? '&q=' + encodeURIComponent(q) : '')); loadBrowse(); }, 350); };
+$('bMore').onclick = () => loadBrowse(true);
+
 // 別人的書牆頁：網址加 ?u=公開名稱
 async function showWall(h) {
   $('mine').hidden = true; $('wall').hidden = false; document.title = 'Libratory 書牆';
@@ -625,6 +674,7 @@ $('wShelf').onclick = async e => {
   const fill = () => { $('bCover').innerHTML = coverHTML({ ...b, title: b.title || b.isbn, author: b.author || '', lendable: b.lend }); $('bTitle').textContent = b.title || '（書名未建檔）'; $('bMeta').innerHTML = [b.author, [b.publisher, fmtDate(b.date)].filter(Boolean).join('・'), `ISBN ${b.isbn}`].filter(Boolean).map(esc).join('<br>'); };
   fill(); const o = shared[b.isbn];
   $('bCredit').innerHTML = b.cover ? (b.reuse ? creditHTML(me2, b.isbn) : `書封照片：${esc(me2.name)}，沒有提供其他人使用。${report(b.isbn, b.cover)}`) : o ? creditHTML(o, b.isbn) : '這張書封是系統產生的。';
+  $('bWho').innerHTML = whoHas(b.isbn);
   $('bookDlg').showModal();
   if (!b.title) { const r = await lookup(b.isbn).catch(() => null); if (r) { Object.assign(b, { title: r.title, author: r.author, publisher: r.publisher, date: r.date }); fill(); renderWall(); } }
 };
@@ -1146,7 +1196,7 @@ function openEdit(b) {
   $('eOffRow').hidden = !wallOn() || !b.isbn; $('eOff').checked = !!b.offWall;
   $('eTitle').value = b.title; $('eAuthor').value = b.author; $('ePub').value = b.publisher; $('eDate').value = b.date; $('eEd').value = b.edition || '';
   $('eCond').value = b.condition || ''; $('eLoc').value = b.location || ''; $('eLend').checked = !!b.lendable; $('eNote').value = b.note || '';
-  $('eMeta').textContent = `${b.isbn ? `ISBN ${b.isbn}` : '沒有 ISBN'}　書目來源：${srcLabel(b.source)}`;
+  $('eMeta').innerHTML = `${b.isbn ? `ISBN ${esc(b.isbn)}` : '沒有 ISBN'}　書目來源：${esc(srcLabel(b.source))}${b.isbn ? `<br>${whoHas(b.isbn)}` : ''}`;
   $('editDlg').showModal();
 }
 $('eShoot').onclick = () => { const b = editing; $('editDlg').close(); beginCapture({ kind: 'cover', isbn: b.isbn, bookId: b.id }); };
@@ -1254,13 +1304,14 @@ $('importFile').onchange = async e => {
   $('importMsg').textContent = `匯入 ${added} 本${covers ? `（含 ${covers} 張書封）` : ''}${skipped ? `，略過 ${skipped} 列（重複或 ISBN 不正確）` : ''}。`;
 };
 // ---------- 啟動 ----------
-const wallOf = (new URLSearchParams(location.search).get('u') || '').replace(/^@/, '').toLowerCase();
+const qs = new URLSearchParams(location.search), wallOf = (qs.get('u') || '').replace(/^@/, '').toLowerCase();
 if (/^[a-z0-9_]{3,20}$/.test(wallOf)) showWall(wallOf);
+else if (qs.has('walls')) showBrowse((qs.get('q') || '').slice(0, 60));
 else { load(); render(); loadCovers().then(render); loadShared(); initAccount(); }
 localStorage.removeItem('reader.v1');
 fetch('data/meta.json').then(r => r.json()).then(m => { const a = m.months[0], z = m.months.at(-1); $('months').textContent = `${a.slice(0, 4)} 年 ${+a.slice(4)} 月至 ${z.slice(0, 4)} 年 ${+z.slice(4)} 月，共 ${m.count.toLocaleString()} 筆`; }).catch(() => {});
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__shelf = { showWall, syncWall, applyReuse, showCoverReview, drawShelf, loadShared, shared: () => shared, processShot, beginCapture, initAccount, splitAuthors, normalizeCover, homography, zip, unzip, books: () => books };
+window.__shelf = { showBrowse, showWall, syncWall, applyReuse, showCoverReview, drawShelf, loadShared, shared: () => shared, processShot, beginCapture, initAccount, splitAuthors, normalizeCover, homography, zip, unzip, books: () => books };
 }
 </script>
 </body>
