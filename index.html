@@ -154,7 +154,7 @@ footer p{margin:6px 0;max-width:44em}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="mine">
 <header>
  <h1><small class="brand">Libratory</small>我的書櫃</h1>
  <button class="btn small" id="menuBtn" type="button">帳號／備份</button>
@@ -181,17 +181,51 @@ footer p{margin:6px 0;max-width:44em}
 
 <div class="shelfhead">
  <div><h2>書架</h2><p class="count" id="count">讀取中…</p></div>
- <div class="chips"><button class="chip" type="button" id="picBtn" hidden>分享書櫃圖</button><button class="chip" type="button" id="todoChip" aria-pressed="false" hidden></button><button class="chip" type="button" id="nocoverChip" aria-pressed="false" hidden></button></div>
+ <div class="chips"><button class="chip" type="button" id="wallBtn">我的書牆</button><button class="chip" type="button" id="picBtn" hidden>分享書櫃圖</button><button class="chip" type="button" id="todoChip" aria-pressed="false" hidden></button><button class="chip" type="button" id="nocoverChip" aria-pressed="false" hidden></button></div>
 </div>
 <input type="search" id="q" placeholder="搜尋書名、作者、譯者、ISBN、位置" aria-label="搜尋書架">
 <div class="shelf" id="shelf" style="margin-top:12px"></div>
 
 <footer>
  <p>書目取自國家圖書館「臺灣出版新書預告書訊」開放資料（<span id="months">2024 年起</span>，政府資料開放授權條款第 1 版）。資料庫沒有的書，可以拍版權頁讓 AI 建立書目。</p>
- <p>你的書櫃只存在這支手機的瀏覽器裡。書封照片要你同意共用才會公開。登入後拍版權頁或書封時，照片會經過本站後端送到 Anthropic 的 Claude 處理，本站不留存。查不到的 ISBN 會拿去共用書目庫再查一次。詳見<a href="terms.html">使用條款與隱私說明</a>。</p>
+ <p>你的書櫃存在這支手機的瀏覽器裡。開啟書牆後，書名、作者等書目和你拍的書封會公開；沒開的話，只有你同意讓其他人使用的書封會上傳。登入後拍版權頁或書封時，照片會經過本站後端送到 Anthropic 的 Claude 處理，本站不留存。查不到的 ISBN 會拿去共用書目庫再查一次。詳見<a href="terms.html">使用條款與隱私說明</a>。</p>
  <p>想放到主畫面，請在開始掃書之前就加：iPhone 用 Safari「分享 → 加入主畫面」，Android 用 Chrome「⋮ → 加到主畫面」。主畫面版和瀏覽器版的書櫃可能是分開的。記得不時「備份」。</p>
 </footer>
 </div>
+
+<div class="wrap" id="wall" hidden>
+<header>
+ <h1 id="wName" style="font-size:34px;line-height:1.15;overflow-wrap:anywhere"></h1>
+ <button class="btn small" type="button" id="wShare" hidden>分享</button>
+</header>
+<p id="wBio" style="margin:0 0 6px;overflow-wrap:anywhere"></p>
+<p class="count" id="wCount">讀取中…</p>
+<input type="search" id="wq" placeholder="搜尋這面書牆" aria-label="搜尋這面書牆" style="margin-top:14px" hidden>
+<div class="shelf" id="wShelf" style="margin-top:12px"></div>
+<div class="row" style="margin:0 0 20px"><a class="btn pri" href="./" style="text-decoration:none">做一面我的書牆</a></div>
+<footer><p id="wFoot"></p></footer>
+</div>
+
+<dialog id="bookDlg"><form class="dlg" method="dialog">
+ <div class="pv"><div id="bCover"></div><div><h3 id="bTitle"></h3><p class="note" id="bMeta" style="margin-top:8px"></p></div></div>
+ <p class="note" id="bCredit"></p>
+ <div class="row" style="margin:0"><button class="btn" type="submit">關閉</button></div>
+</form></dialog>
+
+<dialog id="wallDlg"><form class="dlg" id="wallForm">
+ <h3 id="wdHead">我的書牆</h3>
+ <div id="wdLogin"><p class="note">書牆是一個公開網頁，展示你的藏書。要先登入才能開。</p><div class="row"><button class="btn pri" type="button" id="wdIn">用 Google 登入</button></div></div>
+ <div id="wdBody" style="display:grid;gap:12px">
+  <div id="wdOpen"><p class="note" id="wdState"></p><div class="row" style="margin:8px 0 0"><button class="btn pri" type="button" id="wdShare">分享書牆</button><a class="btn" id="wdView" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">看我的書牆</a></div></div>
+  <p class="note" id="wdIntro"></p>
+  <label>公開名稱（3–20 個小寫英文、數字或底線，會用在網址）<input type="text" id="pHandle" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="20" placeholder="例：book_lover"></label>
+  <label>顯示名稱（可不填，可用中文）<input type="text" id="pName" maxlength="40" autocomplete="off"></label>
+  <div id="wdMore" style="display:grid;gap:12px"><label>一句自我介紹（可不填）<input type="text" id="pBio" maxlength="160" autocomplete="off"></label>
+  <label>Threads 或 Instagram 網址（可不填）<input type="url" id="pContact" maxlength="120" autocomplete="off" placeholder="https://www.threads.com/@…"></label></div>
+  <p class="note" id="wdMsg" role="alert" style="color:var(--warn)"></p>
+  <div class="row" style="margin:0"><button class="btn pri" type="submit" id="wdSave"></button><button class="btn" type="button" id="wdClose">取消</button><button class="btn ghost" type="button" id="wdOff" style="color:var(--warn)">關閉書牆</button></div>
+ </div>
+</form></dialog>
 
 <dialog id="editDlg"><form class="dlg" id="editForm" method="dialog">
  <h3 id="eHead">編輯</h3>
@@ -207,6 +241,7 @@ footer p{margin:6px 0;max-width:44em}
   <label>放在哪裡<input type="text" id="eLoc" placeholder="例：客廳第二層"></label>
  </div>
  <label class="check"><input type="checkbox" id="eLend"> 可以借人</label>
+ <label class="check" id="eOffRow"><input type="checkbox" id="eOff"> 不放上我的書牆</label>
  <label>備註<textarea id="eNote"></textarea></label>
  <p class="note" id="eMeta"></p>
  <div class="row"><button class="btn pri" type="submit" value="save">儲存</button><button class="btn" type="submit" value="cancel">取消</button><button class="btn ghost" id="eDel" type="button" style="color:var(--warn);margin-left:auto">從書櫃移除</button></div>
@@ -215,7 +250,7 @@ footer p{margin:6px 0;max-width:44em}
 <dialog id="menuDlg"><form class="dlg" method="dialog">
  <h3>帳號與備份</h3>
  <h4>備份</h4>
- <p class="note">書櫃只存在這支手機上，共用的書封除外。換手機、或怕資料不見，就匯出一份存起來（iPhone 在「檔案」，Android 在「下載」）或傳給自己；之後可以再匯入。</p>
+ <p class="note">書櫃存在這支手機上，網站沒有完整備份。換手機、或怕資料不見，就匯出一份存起來（iPhone 在「檔案」，Android 在「下載」）或傳給自己；之後可以再匯入。</p>
  <div class="row" style="margin:0"><button class="btn pri" type="button" id="exportZip">匯出備份（含書封）</button><button class="btn" type="button" id="exportCsv">只匯出書目 CSV</button><label class="btn" style="position:relative">匯入<input type="file" id="importFile" accept=".zip,.csv,application/zip,text/csv" style="position:absolute;inset:0;opacity:0"></label></div>
  <p class="note" id="importMsg"></p>
  <h4>帳號</h4>
@@ -328,7 +363,7 @@ async function initAccount() {
 async function setSession(s) {
   const changed = s?.user?.id !== session?.user?.id; session = s;
   if (s && changed) $('camErr').textContent = '';
-  if (!s) me = null; else if (changed || !me) { const { data } = await sb.rpc('my_status'); me = data; flushWithdraw(); }
+  if (!s) { me = null; profile = null; } else if (changed || !me) { const { data } = await sb.rpc('my_status'); me = data; await loadProfile(); flushWithdraw(); }
   acctUI();
 }
 async function signIn(isbn) {
@@ -340,21 +375,21 @@ function acctUI() {
   const el = $('acct');
   if (session) {
     el.innerHTML = `<p class="note">已登入：${esc(session.user.email || '')}</p>${me ? `<p class="note">${me.banned ? '這個帳號已停權，不能使用 AI 或貢獻書目。' : `今天還能用 AI 讀 ${me.ai_left} 張照片，已貢獻 ${me.contributed} 筆書目。`}</p>` : ''}
-     <div class="row" style="margin:8px 0 0"><button class="btn small" type="button" id="outBtn">登出</button><button class="btn small ghost" type="button" id="delBtn" style="color:var(--warn)">刪除帳號</button><button class="btn small ghost" type="button" id="unshareAll">撤回我共用的全部書封</button></div>`;
+     <div class="row" style="margin:8px 0 0"><button class="btn small" type="button" id="outBtn">登出</button><button class="btn small ghost" type="button" id="delBtn" style="color:var(--warn)">刪除帳號</button><button class="btn small ghost" type="button" id="unshareAll">從網站移除我的全部書封</button></div>`;
     $('unshareAll').onclick = async () => {
-      const b = $('unshareAll'); if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = '再按一次，撤回全部'; return; }
-      try { await dropFiles(await run('withdraw_covers', {})); } catch (e) { toast('撤回沒有完成，請再試一次'); return; }
-      for (const x of books) { delete x.coverPath; delete x.coverShare; } localStorage.removeItem(WQ); persist(); await loadShared(); acctUI(); toast('已撤回，照片還在這支手機上');
+      const b = $('unshareAll'); if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = '再按一次，移除全部'; return; }
+      try { await dropFiles(await run('withdraw_covers', {})); } catch (e) { toast('移除沒有完成，請再試一次'); return; }
+      for (const x of books) if (x.coverPath) { delete x.coverPath; delete x.coverShare; x.reuse = false; x.coverLocal = true; } localStorage.removeItem(WQ); persist(); await loadShared(); acctUI(); toast('已從網站移除，照片還在這支手機上');
     };
     $('outBtn').onclick = async () => { await sb.auth.signOut({ scope: 'local' }); toast('已登出，書櫃還在這支手機上'); };
     $('delBtn').onclick = async () => {
       const b = $('delBtn'); if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = '再按一次，永久刪除帳號'; return; }
-      try { await dropFiles(await run('withdraw_covers', {})); } catch (e) { toast('共用的書封還沒刪乾淨，請稍後再試'); return; }
+      try { await dropFiles(await run('withdraw_covers', {})); } catch (e) { toast('上傳的書封還沒刪乾淨，請稍後再試'); return; }
       const { error } = await sb.rpc('delete_my_account'); if (error) { toast('刪除失敗，請稍後再試'); return; }
-      await sb.auth.signOut({ scope: 'local' }).catch(() => {}); for (const x of books) { delete x.coverPath; delete x.coverShare; } localStorage.removeItem(WQ); persist(); await setSession(null); loadShared(); toast('帳號已刪除，手機上的書櫃不受影響', 4000);
+      await sb.auth.signOut({ scope: 'local' }).catch(() => {}); wallSt = null; localStorage.removeItem(WALL); for (const x of books) { delete x.coverPath; delete x.coverShare; x.reuse = false; } localStorage.removeItem(WQ); persist(); await setSession(null); loadShared(); toast('帳號已刪除，手機上的書櫃不受影響', 4000);
     };
   } else if (sb && google) {
-    el.innerHTML = '<p class="note">不登入也能掃書、建書櫃。登入後可以用 AI 讀版權頁，也能把書目貢獻到共用書目庫。書櫃內容不會自動上傳。登入表示你同意<a href="terms.html" target="_blank" rel="noopener">使用條款與隱私說明</a>。試用期間要先請站長開通你的 Google 信箱，才能登入。</p><div class="row" style="margin:8px 0 0"><button class="btn pri" type="button" id="inBtn">用 Google 登入</button></div>';
+    el.innerHTML = '<p class="note">不登入也能掃書、建書櫃。登入後可以用 AI 讀版權頁，也能把書目貢獻到共用書目庫。不開書牆，書櫃內容就不會上傳。登入表示你同意<a href="terms.html" target="_blank" rel="noopener">使用條款與隱私說明</a>。試用期間要先請站長開通你的 Google 信箱，才能登入。</p><div class="row" style="margin:8px 0 0"><button class="btn pri" type="button" id="inBtn">用 Google 登入</button></div>';
     $('inBtn').onclick = () => signIn();
   } else el.innerHTML = `<p class="note">${sb ? '登入功能還在準備中。不登入也能掃書、建書櫃。' : '現在連不上帳號服務。掃書和書櫃不受影響。'}</p>`;
 }
@@ -362,7 +397,7 @@ function acctUI() {
 // ---------- 儲存：書目放 localStorage，書封放 IndexedDB ----------
 function load() { try { books = JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) { books = []; } }
 let saved = true;
-function persist() { try { localStorage.setItem(LS, JSON.stringify(books)); saved = true; } catch (e) { saved = false; toast('儲存失敗：手機空間可能不足'); } }
+function persist() { try { localStorage.setItem(LS, JSON.stringify(books)); saved = true; queueSync(); } catch (e) { saved = false; toast('儲存失敗：手機空間可能不足'); } }
 const newId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function addBook(isbn, rec) {
   const b = { id: newId(), isbn, title: rec?.title || '', author: rec?.author || '', publisher: rec?.publisher || '', date: rec?.date || '', edition: rec?.edition || '', source: rec?.source || 'manual', condition: '', location: '', lendable: false, note: '', hasCover: false, addedAt: Date.now() };
@@ -391,7 +426,8 @@ async function loadCovers() {
 function coverHTML(b) {
   const tag = b.lendable ? '<span class="tag">可借</span>' : '';
   if (b.hasCover && coverURL[b.id]) return `<div class="cover photo"><img src="${coverURL[b.id]}" alt="" loading="lazy">${tag}</div>`;
-  if (b.isbn && shared[b.isbn]) return `<div class="cover photo"><img src="${sharedURL(shared[b.isbn])}" data-shared="${esc(b.isbn)}" alt="" loading="lazy">${tag}</div>`;
+  const sp = b.cover || (b.isbn && shared[b.isbn]?.path);
+  if (sp) return `<div class="cover photo"><img src="${sharedURL(sp)}" data-shared="${esc(b.isbn)}" alt="" loading="lazy">${tag}</div>`;
   if (!b.title) return `<div class="cover todo"><b>待補書名</b></div>`;
   const { c, k, a, ak, v, t, latin, n, who } = coverStyle(b);
   const fs = n <= 4 ? 25 : n <= 7 ? 18 : n <= 14 ? 14 : 11.5;
@@ -411,37 +447,48 @@ function coverStyle(b) {
 
 // ---------- 共用書封 ----------
 // 一次下載整份清單，在手機上比對，所以後端不知道你有哪些書
-const TERMS = '2026-12-30', WQ = 'withdraw.v1';
-let shared = {};
+const TERMS = '2026-12-30c', WQ = 'withdraw.v1';
+let shared = {}, wallData = null;
 const sharedURL = p => `${SB_URL}/storage/v1/object/public/covers/${p}`;
 async function loadShared() {
   const m = {};
   try {
     for (let i = 0; i < 20; i++) {
-      const r = await fetch(`${SB_URL}/rest/v1/covers?select=isbn,path&order=id&limit=1000&offset=${i * 1000}`, { headers: { apikey: SB_KEY } });
+      const r = await fetch(`${SB_URL}/rest/v1/shared_covers?select=isbn,path,handle,name&order=id&limit=1000&offset=${i * 1000}`, { headers: { apikey: SB_KEY } });
       if (!r.ok) return; const rows = await r.json();
-      for (const x of rows) m[x.isbn] = m[x.isbn] || x.path;
+      for (const x of rows) m[x.isbn] = m[x.isbn] || x;
       if (rows.length < 1000) break;
     }
   } catch (e) { return; }
-  shared = m; render();
+  shared = m; wallData ? renderWall() : render();
 }
-document.addEventListener('error', e => { const i = e.target.dataset && e.target.dataset.shared; if (i && shared[i]) { delete shared[i]; render(); } }, true);
+document.addEventListener('error', e => { const i = e.target.dataset && e.target.dataset.shared; if (!i) return; if (wallData) { const b = wallData.books.find(x => x.isbn === i); if (b?.cover) { b.cover = null; delete shared[i]; renderWall(); } else if (shared[i]) { delete shared[i]; renderWall(); } } else if (shared[i]) { delete shared[i]; render(); } }, true);
 const run = async (fn, args) => { const { data, error } = await sb.rpc(fn, args); if (error) throw error; return data; };
 const dropFiles = async files => { if (files && files.length) { const { error } = await sb.storage.from('covers').remove(files); if (error) throw error; } };
-async function shareCover(b, blob) {
+// reuse：讓其他人使用（署名）；否則只放在自己的書牆。quiet：書牆同步時一次傳很多張，不逐張提示
+async function shareCover(b, blob, reuse, quiet) {
   let path = '';
   try {
     for (const q of [.75, .55]) if (blob.size > 400000) { const im = await createImageBitmap(blob), c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); blob = await blobOf(c, 'image/jpeg', q); }
-    path = await run('start_cover', { p_isbn: b.isbn, p_terms: TERMS });
+    path = await run('start_cover', { p_isbn: b.isbn, p_terms: TERMS, p_reuse: reuse });
     const { error } = await sb.storage.from('covers').upload(path, blob, { contentType: blob.type, cacheControl: '3600' }); if (error) throw error;
     const old = await run('finish_cover', { p_path: path });
-    b.coverPath = path; b.coverShare = ymd(Date.now()); persist(); toast('書封已共用，謝謝');
-    await dropFiles(old).catch(() => {}); await loadShared();
+    b.coverPath = path; b.coverShare = ymd(Date.now()); b.reuse = reuse; delete b.coverLocal; persist();
+    await dropFiles(old).catch(() => {});
+    if (!quiet) { toast(reuse ? `書封已公開，署名 ${myName()}` : '書封已放上你的書牆'); await loadShared(); }
   } catch (e) {
     if (path && b.coverPath !== path) withdrawPath(path);
-    toast(`書封沒有共用成功：${e.message || '連不上後端'}。照片還在你的手機上`, 5000);
+    if (quiet) throw e;
+    toast(`書封沒有上傳成功：${e.message || '連不上後端'}。照片還在你的手機上`, 5000);
   }
+}
+// 依使用者的選擇處理一張書封
+async function applyReuse(b, want) {
+  if (want) {
+    if (!profile?.handle && !await askName()) { toast('沒有公開名稱就不能署名，書封先留在手機上', 4500); return; }
+    const bl = await getCover(b.id); if (bl) await shareCover(b, bl, true);
+  } else if (wallOn() && !b.offWall) { const bl = await getCover(b.id); if (bl) await shareCover(b, bl, false); }
+  else { b.reuse = false; await unshare(b); persist(); }
 }
 // 撤回：先記在手機上，連得上後端時處理，失敗下次再試
 const wq = () => { try { return JSON.parse(localStorage.getItem(WQ) || '[]'); } catch (e) { return []; } };
@@ -457,9 +504,130 @@ async function flushWithdraw() {
 async function unshare(b) {
   if (!b.coverPath) { delete b.coverShare; return; }
   const p = b.coverPath; delete b.coverPath; delete b.coverShare; persist();
-  if (!await withdrawPath(p)) toast(session ? '現在連不上後端，下次打開時會再撤回共用的書封' : '要登入才能撤回共用的書封，登入後會自動處理', 5000);
+  if (!await withdrawPath(p)) toast(session ? '現在連不上後端，下次打開時會再從網站移除' : '要登入才能從網站移除書封，登入後會自動處理', 5000);
 }
-const termsLink = '<a href="terms.html#covers" target="_blank" rel="noopener">書封共用條款</a>';
+const termsLink = '<a href="terms.html#covers" target="_blank" rel="noopener">書封授權條款</a>';
+
+// ---------- 書牆 ----------
+// 這支手機開過書牆才會自動同步；sent 記下送過的書，只刪自己送過的，所以換手機不會把書牆清空
+const WALL = 'wall.v1';
+let profile = null, wallSt = null, syncT = 0, syncing = false, again = false, nameDone = null;
+const skipCover = new Set();
+const readWall = () => { try { return JSON.parse(localStorage.getItem(WALL) || 'null'); } catch (e) { return null; } };
+const wallOn = () => !!(session && profile?.shelf_public && !me?.banned && wallSt && wallSt.uid === session.user.id);
+const myName = () => profile?.display_name?.trim() || profile?.handle || '';
+const wallURL = h => `${location.origin}${location.pathname}?u=${h}`;
+async function loadProfile() {
+  const { data } = await sb.from('profiles').select('handle,display_name,bio,contact_url,shelf_public').eq('id', session.user.id).maybeSingle();
+  profile = data || null; wallSt = readWall(); queueSync();
+}
+function queueSync() { if (!wallOn()) return; clearTimeout(syncT); syncT = setTimeout(syncWall, 2500); }
+async function syncWall() {
+  if (!wallOn()) return true; if (syncing) { again = true; return true; }
+  syncing = true; const st = wallSt; let ok = true, sentCover = 0;
+  try {
+    const want = {}; for (const b of books) if (b.isbn && b.title && !b.offWall) want[b.isbn] = want[b.isbn] || { isbn: b.isbn, title: b.title, author: b.author, publisher: b.publisher, date: b.date, lend: !!b.lendable, added: new Date(b.addedAt || Date.now()).toISOString() };
+    const sent = st.sent, diff = Object.values(want).filter(x => sent[x.isbn] !== JSON.stringify(x)), gone = Object.keys(sent).filter(i => !want[i]);
+    for (let i = 0; i < Math.max(diff.length, gone.length ? 1 : 0); i += 200) {
+      const part = diff.slice(i, i + 200), g = i ? [] : gone; await run('sync_wall', { p_books: part, p_gone: g });
+      for (const x of part) sent[x.isbn] = JSON.stringify(x); for (const x of g) delete sent[x]; if (wallSt !== st) break; localStorage.setItem(WALL, JSON.stringify(st));
+    }
+    for (const b of [...books]) {
+      if (!wallOn()) break;
+      if (!b.hasCover || b.coverPath || b.coverLocal || !want[b.isbn] || skipCover.has(b.id) || books.some(x => x !== b && x.isbn === b.isbn && x.coverPath)) continue;
+      const bl = await getCover(b.id); if (!bl) continue;
+      try { await shareCover(b, bl, false, true); sentCover++; } catch (e) { skipCover.add(b.id); if (/上限|滿了|暫停|條款/.test(e.message || '')) { toast(`書牆的書封還沒傳完：${e.message}`, 5000); break; } }
+    }
+  } catch (e) { ok = false; }
+  syncing = false; if (again) { again = false; queueSync(); }
+  if (sentCover) toast(`${sentCover} 張書封已放上書牆`);
+  return ok;
+}
+async function saveProfile(more) {
+  const h = $('pHandle').value.trim().toLowerCase(), c = $('pContact').value.trim().replace(/[?#].*$/, '');
+  if (!/^[a-z0-9_]{3,20}$/.test(h)) throw new Error('公開名稱要 3–20 個小寫英文、數字或底線。');
+  if (more && c && !/^https:\/\/(www\.)?(threads\.(net|com)|instagram\.com)\/@?[A-Za-z0-9._]+\/?$/.test(c)) throw new Error('連結只接受 Threads 或 Instagram 的個人頁網址。');
+  const up = { handle: h, display_name: $('pName').value.trim(), ...(more ? { bio: $('pBio').value.trim(), contact_url: c || null, shelf_public: true } : {}) };
+  const { error } = await sb.from('profiles').update(up).eq('id', session.user.id);
+  if (error) throw new Error(error.code === '23505' ? '這個公開名稱有人用了，換一個吧。' : error.code === '23514' ? '這個公開名稱不能用，換一個吧。' : '沒有存成功，請稍後再試。');
+  profile = { ...profile, ...up };
+}
+function openWallDlg(nameOnly) {
+  const open = !!profile?.shelf_public, here = wallOn(), n = new Set(books.filter(b => b.isbn && b.title && !b.offWall).map(b => b.isbn)).size, no = books.filter(b => !b.isbn || !b.title).length;
+  $('wdHead').textContent = nameOnly ? '取一個公開名稱' : '我的書牆';
+  $('wdLogin').hidden = !!session; $('wdIn').hidden = !(sb && google); $('wdBody').style.display = session ? 'grid' : 'none';
+  $('wdOpen').hidden = nameOnly || !open; $('wdMore').style.display = nameOnly ? 'none' : 'grid'; $('wdOff').hidden = nameOnly || !open; $('wdOff').dataset.armed = ''; $('wdOff').textContent = '關閉書牆';
+  if (open) { $('wdState').textContent = here ? '書牆已開啟。之後掃的書會自動放上去。' : '書牆已開啟，但這支手機的書還沒放上去。按下面的「更新書牆」就會加進去。'; $('wdView').href = wallURL(profile.handle); }
+  $('wdIntro').textContent = nameOnly ? '別人使用你拍的書封時，會署上這個名稱，並連到你的書牆頁。不必用真名。' : `${here ? '' : `開啟後，這支手機上 ${n} 本書會公開，任何人都看得到。`}會公開：書名、作者、出版社、出版年月、是否可借、你拍的書封。不公開：放在哪裡、書況、備註、電子郵件。單本可以在編輯裡選「不放上我的書牆」。${no ? `沒有 ISBN 或書名的 ${no} 本不會放上去。` : ''}${open ? '改了公開名稱，舊連結會失效。' : ''}`;
+  $('pHandle').value = profile?.handle || ''; $('pName').value = profile?.display_name || ''; $('pBio').value = profile?.bio || ''; $('pContact').value = profile?.contact_url || '';
+  $('wdSave').textContent = nameOnly ? '用這個名稱' : open ? '更新書牆' : '開啟書牆，公開我的書'; $('wdSave').disabled = false; $('wdClose').textContent = open && !nameOnly ? '關掉視窗' : '取消'; $('wdMsg').textContent = '';
+  $('wallDlg').showModal();
+}
+function askName() { return new Promise(ok => { nameDone = ok; openWallDlg(true); }); }
+$('wallBtn').onclick = () => { stopCam(); openWallDlg(false); };
+$('wdIn').onclick = () => signIn();
+$('wdClose').onclick = () => $('wallDlg').close();
+$('wallDlg').addEventListener('close', () => { const f = nameDone; nameDone = null; if (f) f(!!profile?.handle); });
+$('wallForm').onsubmit = async e => {
+  e.preventDefault(); if (!session) return; const nameOnly = !!nameDone; $('wdSave').disabled = true; $('wdMsg').textContent = '';
+  try {
+    await saveProfile(!nameOnly);
+    if (nameOnly) { $('wallDlg').close(); return; }
+    if (wallSt?.uid !== session.user.id) wallSt = { uid: session.user.id, sent: {} };
+    localStorage.setItem(WALL, JSON.stringify(wallSt));
+    $('wdSave').textContent = '更新中…'; clearTimeout(syncT); skipCover.clear(); const ok = await syncWall(); await loadShared();
+    $('wallDlg').close(); openWallDlg(false); if (ok) toast('書牆已更新'); else $('wdMsg').textContent = '名稱存好了，但書還沒全部放上去。請再按一次「更新書牆」。';
+  } catch (x) { $('wdMsg').textContent = x.message; $('wdSave').disabled = false; }
+};
+$('wdOff').onclick = async () => {
+  const b = $('wdOff'); if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = '再按一次，關閉書牆'; $('wdMsg').textContent = '關閉後，書單和書牆專用的書封會從網站刪除，手機上的書不受影響。提供給其他人使用的書封會繼續公開。'; return; }
+  try {
+    const files = await run('close_wall', {}); profile.shelf_public = false; wallSt = null; localStorage.removeItem(WALL);
+    for (const x of books) if (x.coverPath && !x.reuse) { delete x.coverPath; delete x.coverShare; } persist();
+    await dropFiles(files).catch(() => {}); $('wallDlg').close(); toast('書牆已關閉');
+  } catch (e) { $('wdMsg').textContent = '沒有關閉成功，請再試一次。'; }
+};
+async function shareLink(url, title) {
+  if (navigator.share) { try { await navigator.share({ title, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); toast('已複製連結'); } catch (e) { prompt('複製這個連結', url); }
+}
+$('wdShare').onclick = () => shareLink(wallURL(profile.handle), `${myName()}的書牆`);
+
+// 書封署名：姓名標示＋授權條款，連回拍攝者的書牆
+const BYSA = '<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hant" target="_blank" rel="license noopener">CC BY-SA 4.0</a>';
+const report = (isbn, path) => `<a href="terms.html?isbn=${esc(isbn)}&amp;cover=${esc(path)}#report" target="_blank" rel="noopener">檢舉這張書封</a>`;
+const creditHTML = (c, isbn) => `書封照片：<a href="?u=${esc(c.handle)}" target="_blank" rel="noopener">${esc(c.name)}</a>，${BYSA}（只含拍照的部分，不含封面設計）。${report(isbn, c.path)}`;
+
+// 別人的書牆頁：網址加 ?u=公開名稱
+async function showWall(h) {
+  $('mine').hidden = true; $('wall').hidden = false; document.title = 'Libratory 書牆';
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/wall`, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_handle: h }) });
+    if (!r.ok) throw new Error(); const d = await r.json();
+    if (!d) { $('wName').innerHTML = '<small class="brand">Libratory</small>找不到這面書牆'; $('wCount').textContent = '可能已經關閉，或名稱改了。'; return; }
+    wallData = d;
+  } catch (e) { $('wName').innerHTML = '<small class="brand">Libratory</small>書牆'; $('wCount').textContent = '現在連不上，請稍後重新整理。'; return; }
+  const d = wallData, name = d.name.trim() || d.handle;
+  $('wName').innerHTML = `<small class="brand">Libratory・@${esc(d.handle)}</small>${esc(name)}${d.open ? '的書牆' : ''}`; document.title = `${name}${d.open ? '的書牆' : ''}｜Libratory`;
+  $('wBio').innerHTML = [esc(d.bio || ''), d.contact ? `<a href="${esc(d.contact)}" target="_blank" rel="noopener nofollow ugc">${/instagram/.test(d.contact) ? 'Instagram' : 'Threads'}</a>` : ''].filter(Boolean).join('　');
+  $('wShare').hidden = !d.open; $('wShare').onclick = () => shareLink(wallURL(d.handle), document.title); $('wq').hidden = d.books.length < 12;
+  $('wFoot').innerHTML = `點一本書可以看書目和書封是誰拍的。<a href="terms.html">使用條款與隱私說明</a>・<a href="terms.html?wall=${esc(d.handle)}#report-wall">檢舉這面書牆</a>`;
+  renderWall(); loadShared();
+}
+function renderWall() {
+  const d = wallData, q = $('wq').value.trim().toLowerCase().replace(/-/g, ''), list = d.books.map((b, i) => [b, i]).filter(([b]) => !q || [b.title, b.author, b.publisher, b.isbn].join(' ').toLowerCase().includes(q));
+  $('wCount').textContent = d.open ? `${d.books.length} 本書` + (d.books.some(b => b.lend) ? `・${d.books.filter(b => b.lend).length} 本可借` : '') : `書牆沒有公開。以下是${d.name.trim() || '@' + d.handle}拍攝、提供大家使用的 ${d.books.length} 張書封。`;
+  $('wShelf').innerHTML = list.map(([b, i]) => `<button class="book" type="button" data-i="${i}">${coverHTML({ ...b, title: b.title || b.isbn, author: b.author || '', lendable: b.lend })}<span class="board"></span><small>${esc(b.title || `ISBN ${b.isbn}`)}</small></button>`).join('') || `<div class="empty">${q ? '沒有符合的書。' : '書牆還空著。'}</div>`;
+}
+$('wq').oninput = renderWall;
+$('wShelf').onclick = async e => {
+  const el = e.target.closest('.book'); if (!el) return; const d = wallData, b = d.books[+el.dataset.i], me2 = { handle: d.handle, name: d.name.trim() || d.handle, path: b.cover };
+  const fill = () => { $('bCover').innerHTML = coverHTML({ ...b, title: b.title || b.isbn, author: b.author || '', lendable: b.lend }); $('bTitle').textContent = b.title || '（書名未建檔）'; $('bMeta').innerHTML = [b.author, [b.publisher, fmtDate(b.date)].filter(Boolean).join('・'), `ISBN ${b.isbn}`].filter(Boolean).map(esc).join('<br>'); };
+  fill(); const o = shared[b.isbn];
+  $('bCredit').innerHTML = b.cover ? (b.reuse ? creditHTML(me2, b.isbn) : `書封照片：${esc(me2.name)}，沒有提供其他人使用。${report(b.isbn, b.cover)}`) : o ? creditHTML(o, b.isbn) : '這張書封是系統產生的。';
+  $('bookDlg').showModal();
+  if (!b.title) { const r = await lookup(b.isbn).catch(() => null); if (r) { Object.assign(b, { title: r.title, author: r.author, publisher: r.publisher, date: r.date }); fill(); renderWall(); } }
+};
 
 // ---------- 書櫃分享圖：只畫系統書封，不放照片 ----------
 let picBlob = null;
@@ -914,24 +1082,25 @@ function showPageReview(target, info, err) {
 // 書封 → 確認照片與授權
 function showCoverReview(target, blob) {
   if (!blob) { showLast('<p class="state warn">書封裁切失敗，請重拍</p><div class="row"><button class="btn pri" type="button" id="revRetake">重拍書封</button><button class="btn ghost" type="button" id="revDrop">不拍了</button></div>', true); $('revRetake').onclick = () => beginCapture(target); $('revDrop').onclick = () => dropShot(target); return; }
-  const url = URL.createObjectURL(blob);
+  const url = URL.createObjectURL(blob), canPub = !!(target.isbn && session);
   showLast(`<p class="state ok">確認書封</p>
    <div class="pv"><img src="${url}" alt="裁切後的書封"><div><p class="meta">四邊有切齊、字看得清楚就可以存。</p></div></div>
-   <div class="agree">
-    ${!target.isbn ? '<p class="note">這本書沒有 ISBN，書封只存在你的手機上。</p>' : session ? `<label class="check"><input type="checkbox" id="revShare"> <span>我同意${termsLink}，讓大家看到這張照片</span></label>
-    <ul><li>照片是我自己拍的，裡面沒有個人資料。</li><li>掃到同一本書的人會看到，不會顯示是誰拍的。</li><li>隨時可以撤回。不勾也能存。</li></ul>` : '<p class="note">書封只存在你的手機上。登入後可以選擇共用。</p>'}
-   </div>
+   ${canPub ? `<div class="agree"><label class="check"><input type="checkbox" id="revReuse" checked> <span><b>讓其他人可以使用我拍的書封</b></span></label>
+    <p class="note" style="margin:0">照片會上傳公開，${profile?.handle ? `署名「${esc(myName())}」` : '署上你的公開名稱（下一步取）'}並連到你的書牆頁。別人要註明你、用相同方式分享（CC BY-SA 4.0）；授權後不能收回。照片要是你自己拍的，裡面沒有個人資料。勾著存檔，表示你同意${termsLink}。</p>
+    <p class="note" style="margin:8px 0 0" id="revOff" hidden>${wallOn() && !(books.find(x => x.id === target.bookId)?.offWall) ? '不勾的話，照片只會出現在你的書牆，其他人不能拿去用。' : '不勾的話，照片只留在你的手機上。'}</p></div>`
+    : `<p class="note" style="margin-top:12px">${target.isbn ? '書封只存在你的手機上。登入後可以提供給其他人使用。' : '這本書沒有 ISBN，書封只存在你的手機上。'}</p>`}
    <div class="row"><button class="btn pri" type="button" id="revSave">存書封</button><button class="btn" type="button" id="revRetake">重拍書封</button><button class="btn ghost" type="button" id="revDrop">不存</button></div>`, true);
+  if (canPub) $('revReuse').onchange = () => { $('revOff').hidden = $('revReuse').checked; };
   $('revDrop').onclick = () => { URL.revokeObjectURL(url); dropShot(target); };
   $('revRetake').onclick = () => { URL.revokeObjectURL(url); beginCapture(target); };
   $('revSave').onclick = async () => {
+    const want = canPub && $('revReuse').checked;
     const b = books.find(x => x.id === target.bookId); if (!b) { hideLast(); return; }
-    const share = !!$('revShare')?.checked;
     try { await putCover(b.id, blob); } catch (e) { toast('儲存失敗：手機空間可能不足'); return; }
-    b.hasCover = true; if (!share) unshare(b);
+    b.hasCover = true; delete b.coverLocal; skipCover.delete(b.id);
     persist(); render(); URL.revokeObjectURL(url);
     showAdded(b, '✓ 書封已存'); toCam();
-    if (share) shareCover(b, blob);
+    applyReuse(b, want);
   };
 }
 
@@ -970,9 +1139,11 @@ function openEdit(b) {
   if (!b) return; stopCam(); editing = b;
   $('eHead').textContent = b.title ? '編輯' : '補書名';
   $('eCover').innerHTML = coverHTML(b); $('eShoot').textContent = b.hasCover ? '重拍書封' : '拍書封'; $('eNoCover').hidden = !b.hasCover;
-  $('eShareRow').hidden = !b.hasCover || !b.isbn; $('eShare').checked = !!b.coverPath; $('eShare').disabled = !session && !b.coverPath;
-  $('eShareText').innerHTML = !session && !b.coverPath ? '共用這張書封（要先登入）' : `共用這張書封，我同意${termsLink}`;
-  $('eSharedBy').hidden = b.hasCover || !shared[b.isbn]; $('eSharedBy').innerHTML = `書封由使用者共用。<a href="terms.html?isbn=${esc(b.isbn)}#report">檢舉這張書封</a>`;
+  const lent = !!(b.coverPath && b.reuse), by = shared[b.isbn];
+  $('eShareRow').hidden = !b.hasCover || !b.isbn; $('eShare').checked = lent; $('eShare').disabled = !session;
+  $('eShareText').innerHTML = `讓其他人可以使用我拍的書封${session ? `（署名，CC BY-SA 4.0）。勾選表示同意${termsLink}` : '（要先登入）'}`;
+  $('eSharedBy').hidden = b.hasCover || !by; if (by) $('eSharedBy').innerHTML = creditHTML(by, b.isbn);
+  $('eOffRow').hidden = !wallOn() || !b.isbn; $('eOff').checked = !!b.offWall;
   $('eTitle').value = b.title; $('eAuthor').value = b.author; $('ePub').value = b.publisher; $('eDate').value = b.date; $('eEd').value = b.edition || '';
   $('eCond').value = b.condition || ''; $('eLoc').value = b.location || ''; $('eLend').checked = !!b.lendable; $('eNote').value = b.note || '';
   $('eMeta').textContent = `${b.isbn ? `ISBN ${b.isbn}` : '沒有 ISBN'}　書目來源：${srcLabel(b.source)}`;
@@ -980,12 +1151,12 @@ function openEdit(b) {
 }
 $('eShoot').onclick = () => { const b = editing; $('editDlg').close(); beginCapture({ kind: 'cover', isbn: b.isbn, bookId: b.id }); };
 $('ePage').onclick = () => { const b = editing; if (!aiReady()) { toast(google ? 'AI 讀版權頁要先登入（右上角「帳號／備份」）' : 'AI 讀版權頁還沒開通，請先在下面自己填'); $('eTitle').focus(); return; } $('editDlg').close(); beginCapture({ kind: 'page', isbn: b.isbn, bookId: b.id }); };
-$('eNoCover').onclick = async () => { const b = editing; await delCover(b.id); b.hasCover = false; unshare(b); $('eShareRow').hidden = true; persist(); render(); $('eCover').innerHTML = coverHTML(b); $('eNoCover').hidden = true; $('eShoot').textContent = '拍書封'; toast('已移除書封'); };
+$('eNoCover').onclick = async () => { const b = editing; await delCover(b.id); b.hasCover = false; b.reuse = false; unshare(b); $('eShareRow').hidden = true; persist(); render(); $('eCover').innerHTML = coverHTML(b); $('eNoCover').hidden = true; $('eShoot').textContent = '拍書封'; toast('已移除書封'); };
 $('editForm').onsubmit = e => {
   if (e.submitter && e.submitter.value === 'save' && editing) {
     const bibChanged = $('eTitle').value.trim() !== editing.title || $('eAuthor').value.trim() !== editing.author || $('ePub').value.trim() !== editing.publisher;
-    Object.assign(editing, { title: $('eTitle').value.trim(), author: $('eAuthor').value.trim(), publisher: $('ePub').value.trim(), date: $('eDate').value.trim(), edition: $('eEd').value.trim(), condition: $('eCond').value, location: $('eLoc').value.trim(), lendable: $('eLend').checked, note: $('eNote').value.trim() });
-    const eb = editing; if (eb.hasCover && $('eShare').checked !== !!eb.coverPath) { if ($('eShare').checked) getCover(eb.id).then(bl => bl && shareCover(eb, bl)); else unshare(eb); }
+    Object.assign(editing, { title: $('eTitle').value.trim(), author: $('eAuthor').value.trim(), publisher: $('ePub').value.trim(), date: $('eDate').value.trim(), edition: $('eEd').value.trim(), condition: $('eCond').value, location: $('eLoc').value.trim(), lendable: $('eLend').checked, offWall: $('eOff').checked, note: $('eNote').value.trim() });
+    const eb = editing; if (eb.hasCover && eb.isbn && session && $('eShare').checked !== !!(eb.coverPath && eb.reuse)) applyReuse(eb, $('eShare').checked); else if (eb.offWall && eb.coverPath && !eb.reuse) unshare(eb);
     if (bibChanged && editing.source === 'ncl') editing.source = 'edited';
     persist(); render(); toast('已儲存');
   }
@@ -999,13 +1170,13 @@ $('eDel').onclick = async () => {
 $('editDlg').addEventListener('close', () => { $('eDel').dataset.armed = ''; $('eDel').textContent = '從書櫃移除'; });
 
 // ---------- 備份：CSV 與 ZIP ----------
-const HEAD = ['ISBN', '書名', '作者', '出版社', '出版年月', '版次', '書況', '位置', '可借', '備註', '書目來源', '加入日期', '書封檔', '書封授權日期', '共用書封編號'];
+const HEAD = ['ISBN', '書名', '作者', '出版社', '出版年月', '版次', '書況', '位置', '可借', '備註', '書目來源', '加入日期', '書封檔', '書封授權日期', '共用書封編號', '書封可供使用', '不放書牆'];
 const cell = v => /[",\n]/.test(String(v ?? '')) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? '');
 const ymd = t => { const x = new Date(t); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
 const srcLabel = s => ({ ncl: '國圖開放資料', edited: '國圖開放資料（已修改）', manual: '自己輸入', ai: 'AI 讀照片（已確認）', catalog: '使用者共建書目' }[s] || s || '');
 const coverName = (b, blob) => `covers/${b.isbn}_${b.id}.${blob && blob.type === 'image/jpeg' ? 'jpg' : 'webp'}`;
 function csvText(names = {}) {
-  return '﻿' + [HEAD, ...books.map(b => [b.isbn, b.title, b.author, b.publisher, b.date, b.edition, b.condition, b.location, b.lendable ? '是' : '否', b.note, srcLabel(b.source), ymd(b.addedAt), names[b.id] || '', b.coverPath ? b.coverShare || '' : '', b.coverPath || ''])].map(r => r.map(cell).join(',')).join('\n');
+  return '﻿' + [HEAD, ...books.map(b => [b.isbn, b.title, b.author, b.publisher, b.date, b.edition, b.condition, b.location, b.lendable ? '是' : '否', b.note, srcLabel(b.source), ymd(b.addedAt), names[b.id] || '', b.coverPath ? b.coverShare || '' : '', b.coverPath || '', b.coverPath && b.reuse ? '是' : '', b.offWall ? '是' : ''])].map(r => r.map(cell).join(',')).join('\n');
 }
 function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 $('menuBtn').onclick = () => { stopCam(); $('importMsg').textContent = ''; acctUI(); $('menuDlg').showModal(); };
@@ -1073,23 +1244,23 @@ $('importFile').onchange = async e => {
     const raw = (r[ix('ISBN')] || '').trim(), isbn = to13(raw) || ''; if (!isbn && (raw || !(r[ix('書名')] || '').trim())) { skipped++; continue; }
     const g = n => ix(n) >= 0 ? (r[ix(n)] || '').trim() : '';
     const src = g('書目來源');
-    const b = { id: newId(), isbn, title: g('書名'), author: g('作者'), publisher: g('出版社'), date: g('出版年月'), edition: g('版次'), source: src.startsWith('國圖') ? (src.includes('修改') ? 'edited' : 'ncl') : src.startsWith('AI') ? 'ai' : src.startsWith('使用者共建') ? 'catalog' : 'manual', condition: g('書況'), location: g('位置'), lendable: g('可借') === '是', note: g('備註'), hasCover: false, addedAt: Date.parse(g('加入日期')) || Date.now() };
+    const b = { id: newId(), isbn, title: g('書名'), author: g('作者'), publisher: g('出版社'), date: g('出版年月'), edition: g('版次'), source: src.startsWith('國圖') ? (src.includes('修改') ? 'edited' : 'ncl') : src.startsWith('AI') ? 'ai' : src.startsWith('使用者共建') ? 'catalog' : 'manual', condition: g('書況'), location: g('位置'), lendable: g('可借') === '是', note: g('備註'), offWall: g('不放書牆') === '是', hasCover: false, addedAt: Date.parse(g('加入日期')) || Date.now() };
     if (seen.has(key(b))) { skipped++; continue; }
     const cf = g('書封檔');
-    if (cf && files[cf]) { await putCover(b.id, new Blob([files[cf]], { type: cf.endsWith('.jpg') ? 'image/jpeg' : 'image/webp' })); b.hasCover = true; if (/^[0-9a-f-]{36}$/.test(g('共用書封編號'))) { b.coverPath = g('共用書封編號'); b.coverShare = g('書封授權日期'); } covers++; }
+    if (cf && files[cf]) { await putCover(b.id, new Blob([files[cf]], { type: cf.endsWith('.jpg') ? 'image/jpeg' : 'image/webp' })); b.hasCover = true; if (/^[0-9a-f-]{36}$/.test(g('共用書封編號'))) { b.coverPath = g('共用書封編號'); b.coverShare = g('書封授權日期'); b.reuse = g('書封可供使用') === '是'; } covers++; }
     seen.add(key(b)); books.push(b); added++;
   }
   books.sort((a, b) => b.addedAt - a.addedAt); persist(); render();
   $('importMsg').textContent = `匯入 ${added} 本${covers ? `（含 ${covers} 張書封）` : ''}${skipped ? `，略過 ${skipped} 列（重複或 ISBN 不正確）` : ''}。`;
 };
 // ---------- 啟動 ----------
-load(); render();
-loadCovers().then(render); loadShared();
+const wallOf = (new URLSearchParams(location.search).get('u') || '').replace(/^@/, '').toLowerCase();
+if (/^[a-z0-9_]{3,20}$/.test(wallOf)) showWall(wallOf);
+else { load(); render(); loadCovers().then(render); loadShared(); initAccount(); }
 localStorage.removeItem('reader.v1');
-initAccount();
 fetch('data/meta.json').then(r => r.json()).then(m => { const a = m.months[0], z = m.months.at(-1); $('months').textContent = `${a.slice(0, 4)} 年 ${+a.slice(4)} 月至 ${z.slice(0, 4)} 年 ${+z.slice(4)} 月，共 ${m.count.toLocaleString()} 筆`; }).catch(() => {});
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__shelf = { drawShelf, loadShared, shared: () => shared, processShot, beginCapture, initAccount, splitAuthors, normalizeCover, homography, zip, unzip, books: () => books };
+window.__shelf = { showWall, syncWall, applyReuse, showCoverReview, drawShelf, loadShared, shared: () => shared, processShot, beginCapture, initAccount, splitAuthors, normalizeCover, homography, zip, unzip, books: () => books };
 }
 </script>
 </body>
