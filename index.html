@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Libratory｜我的書櫃</title>
-<meta name="description" content="用手機鏡頭掃書背條碼，建立自己的藏書目錄。">
+<title>Libratory｜大家的書牆</title>
+<meta name="description" content="逛大家的書牆，也用手機掃書背條碼，做一面自己的。">
+<meta property="og:title" content="Libratory｜大家的書牆">
+<meta property="og:description" content="逛大家的書牆，也用手機掃書背條碼，做一面自己的。">
+<meta property="og:image" content="https://arizacholera-droid.github.io/bookshelf-scanner/icon-512.png">
 <meta name="theme-color" content="#c6e2d3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d2a22" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -110,6 +113,7 @@ a.chip{display:inline-flex;align-items:center;text-decoration:none;color:inherit
 /* 逛書牆：一面牆露出一排書，放不下的不顯示 */
 .wallcard{display:block;color:inherit;text-decoration:none;margin:26px 0 0}
 .wallcard h2{margin:0;font-size:24px;line-height:1.2;overflow-wrap:anywhere}
+.wallcard .go{font-weight:700;font-size:15px;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:4px;text-decoration-thickness:2px}
 .wallcard p{margin:2px 0 0;overflow-wrap:anywhere}
 .strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));grid-template-rows:auto;grid-auto-rows:0;gap:0;overflow:hidden;padding-top:12px}
 .strip .cover{margin:0 5px}
@@ -161,7 +165,7 @@ footer p{margin:6px 0;max-width:44em}
 </style>
 </head>
 <body>
-<div class="wrap" id="mine">
+<div class="wrap" id="mine" hidden>
 <header>
  <h1><small class="brand">Libratory</small>我的書櫃</h1>
  <button class="btn small" id="menuBtn" type="button">帳號／備份</button>
@@ -188,7 +192,7 @@ footer p{margin:6px 0;max-width:44em}
 
 <div class="shelfhead">
  <div><h2>書架</h2><p class="count" id="count">讀取中…</p></div>
- <div class="chips"><button class="chip" type="button" id="wallBtn">我的書牆</button><a class="chip" href="?walls">逛書牆</a><button class="chip" type="button" id="picBtn" hidden>分享書櫃圖</button><button class="chip" type="button" id="todoChip" aria-pressed="false" hidden></button><button class="chip" type="button" id="nocoverChip" aria-pressed="false" hidden></button></div>
+ <div class="chips"><button class="chip" type="button" id="wallBtn">我的書牆</button><a class="chip" href="./">大家的書牆</a><button class="chip" type="button" id="picBtn" hidden>分享書櫃圖</button><button class="chip" type="button" id="todoChip" aria-pressed="false" hidden></button><button class="chip" type="button" id="nocoverChip" aria-pressed="false" hidden></button></div>
 </div>
 <input type="search" id="q" placeholder="搜尋書名、作者、譯者、ISBN、位置" aria-label="搜尋書架">
 <div class="shelf" id="shelf" style="margin-top:12px"></div>
@@ -209,20 +213,22 @@ footer p{margin:6px 0;max-width:44em}
 <p class="count" id="wCount">讀取中…</p>
 <input type="search" id="wq" placeholder="搜尋這面書牆" aria-label="搜尋這面書牆" style="margin-top:14px" hidden>
 <div class="shelf" id="wShelf" style="margin-top:12px"></div>
-<div class="row" style="margin:0 0 20px"><a class="btn pri" href="./" style="text-decoration:none">做一面我的書牆</a><a class="btn" href="?walls" style="text-decoration:none;color:inherit">逛其他書牆</a></div>
+<div class="row" style="margin:0 0 20px"><a class="btn pri" href="./" style="text-decoration:none">逛大家的書牆</a><a class="btn" href="?me" style="text-decoration:none;color:inherit">做一面我的書牆</a></div>
 <footer><p id="wFoot"></p></footer>
 </div>
 
 <div class="wrap" id="browse" hidden>
 <header>
- <h1><small class="brand">Libratory</small>逛書牆</h1>
- <a class="btn small" href="./" style="text-decoration:none;color:inherit">我的書櫃</a>
+ <h1><small class="brand">Libratory</small>大家的書牆</h1>
+ <a class="btn small" href="?me" style="text-decoration:none;color:inherit">我的書櫃</a>
 </header>
+<p style="margin:0 0 14px">點一面書牆，看看別人的書架。也可以掃自己的書，做一面展示給大家看。</p>
+<div class="row" style="margin:0 0 16px"><a class="btn pri" href="?me" style="text-decoration:none">掃書做我的書牆</a></div>
 <input type="search" id="bq" maxlength="60" placeholder="找書名、作者、ISBN 或人" aria-label="搜尋所有書牆">
 <p class="count" id="bCount" role="status" style="margin-top:10px">讀取中…</p>
 <div id="bList"></div>
 <div class="row" style="margin:24px 0"><button class="btn" type="button" id="bMore" hidden>看更多</button></div>
-<footer><p>這裡列出選擇公開的書牆，最近加書的在前面。<a href="terms.html#wall">書牆說明</a></p></footer>
+<footer><p>這裡列出選擇公開的書牆，最近加書的在前面。<a href="terms.html#wall">書牆說明</a>・<a href="terms.html">使用條款與隱私說明</a></p></footer>
 </div>
 
 <dialog id="bookDlg"><form class="dlg" method="dialog">
@@ -242,7 +248,7 @@ footer p{margin:6px 0;max-width:44em}
   <label>顯示名稱（可不填，可用中文）<input type="text" id="pName" maxlength="40" autocomplete="off"></label>
   <div id="wdMore" style="display:grid;gap:12px"><label>一句自我介紹（可不填）<input type="text" id="pBio" maxlength="160" autocomplete="off"></label>
   <label>Threads 或 Instagram 網址（可不填）<input type="url" id="pContact" maxlength="120" autocomplete="off" placeholder="https://www.threads.com/@…"></label>
-  <label class="check"><input type="checkbox" id="pListed"> 出現在「逛書牆」，讓大家找得到</label></div>
+  <label class="check"><input type="checkbox" id="pListed"> 出現在首頁「大家的書牆」</label></div>
   <p class="note" id="wdMsg" role="alert" style="color:var(--warn)"></p>
   <div class="row" style="margin:0"><button class="btn pri" type="submit" id="wdSave"></button><button class="btn" type="button" id="wdClose">取消</button><button class="btn ghost" type="button" id="wdOff" style="color:var(--warn)">關閉書牆</button></div>
  </div>
@@ -375,7 +381,7 @@ async function initAccount() {
     sb.auth.onAuthStateChange((ev, s) => { if (ev !== 'INITIAL_SESSION') setTimeout(() => setSession(s), 0); });
     const back = sessionStorage.getItem('pendingIsbn');
     sessionStorage.removeItem('pendingIsbn');
-    if (loginErr) history.replaceState(null, '', location.pathname);
+    history.replaceState(null, '', '?me'); // 登入會回到不帶 ?me 的網址，補回來，重新整理才會留在書櫃
     if (!session && (back || loginErr)) $('camErr').textContent = '登入沒有完成。試用期間要先請站長開通你的 Google 信箱，開通後再登入。沒登入也能掃書、自己打書名。';
     if (back) onIsbn(back, false);
   } catch (e) {}
@@ -620,9 +626,9 @@ const BYSA = '<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-ha
 const report = (isbn, path) => `<a href="terms.html?isbn=${esc(isbn)}&amp;cover=${esc(path)}#report" target="_blank" rel="noopener">檢舉這張書封</a>`;
 const creditHTML = (c, isbn) => `書封照片：<a href="?u=${esc(c.handle)}" target="_blank" rel="noopener">${esc(c.name)}</a>，${BYSA}（只含拍照的部分，不含封面設計）。${report(isbn, c.path)}`;
 
-const whoHas = isbn => `<a href="?walls&amp;q=${esc(isbn)}">看誰的書牆也有這本</a>`;
+const whoHas = isbn => `<a href="./?q=${esc(isbn)}">看誰的書牆也有這本</a>`;
 
-// 逛書牆：網址加 ?walls，可帶 &q=搜尋字。只用書牆主人自己的書封或系統書封，別人提供的要進書牆才看得到署名
+// 首頁＝大家的書牆，可帶 ?q=搜尋字（舊網址 ?walls 也會到這裡）。自己的書櫃在 ?me。只用書牆主人自己的書封或系統書封，別人提供的要進書牆才看得到署名
 let bSeq = 0, bT = 0;
 async function loadBrowse(more) {
   const seq = ++bSeq, q = $('bq').value.trim(); $('bMore').disabled = true; if (!more) $('bCount').textContent = '讀取中…';
@@ -639,12 +645,12 @@ async function loadBrowse(more) {
 }
 function renderBrowse() {
   $('bList').innerHTML = browseData.map(w => `<a class="wallcard" href="?u=${esc(w.handle)}"><h2>${esc(w.name.trim() || w.handle)}</h2><p class="count">@${esc(w.handle)}・${w.n} 本書${w.hits ? `・符合 ${w.hits} 本` : ''}</p>${w.bio ? `<p>${esc(w.bio)}</p>` : ''}
-   <div class="strip">${w.books.map(b => `<span class="book">${coverHTML(b)}<span class="board"></span></span>`).join('')}</div></a>`).join('');
+   <div class="strip">${w.books.map(b => `<span class="book">${coverHTML(b)}<span class="board"></span></span>`).join('')}</div><p class="go" style="margin-top:10px">看${esc(w.name.trim() || w.handle)}的書牆 →</p></a>`).join('');
 }
 function showBrowse(q) {
-  $('mine').hidden = true; $('browse').hidden = false; document.title = '逛書牆｜Libratory'; $('bq').value = q; return loadBrowse();
+  $('mine').hidden = true; $('browse').hidden = false; document.title = 'Libratory｜大家的書牆'; $('bq').value = q; return loadBrowse();
 }
-$('bq').oninput = () => { clearTimeout(bT); bT = setTimeout(() => { const q = $('bq').value.trim(); history.replaceState(null, '', '?walls' + (q ? '&q=' + encodeURIComponent(q) : '')); loadBrowse(); }, 350); };
+$('bq').oninput = () => { clearTimeout(bT); bT = setTimeout(() => { const q = $('bq').value.trim(); history.replaceState(null, '', './' + (q ? '?q=' + encodeURIComponent(q) : '')); loadBrowse(); }, 350); };
 $('bMore').onclick = () => loadBrowse(true);
 
 // 別人的書牆頁：網址加 ?u=公開名稱
@@ -1306,8 +1312,9 @@ $('importFile').onchange = async e => {
 // ---------- 啟動 ----------
 const qs = new URLSearchParams(location.search), wallOf = (qs.get('u') || '').replace(/^@/, '').toLowerCase();
 if (/^[a-z0-9_]{3,20}$/.test(wallOf)) showWall(wallOf);
-else if (qs.has('walls')) showBrowse((qs.get('q') || '').slice(0, 60));
-else { load(); render(); loadCovers().then(render); loadShared(); initAccount(); }
+// 登入回來的網址帶 code 或 error，也要到書櫃
+else if (!qs.has('me') && !qs.has('code') && !/[?#&](error|access_token)=/.test(location.search + location.hash)) showBrowse((qs.get('q') || '').slice(0, 60));
+else { $('mine').hidden = false; document.title = 'Libratory｜我的書櫃'; load(); render(); loadCovers().then(render); loadShared(); initAccount(); }
 localStorage.removeItem('reader.v1');
 fetch('data/meta.json').then(r => r.json()).then(m => { const a = m.months[0], z = m.months.at(-1); $('months').textContent = `${a.slice(0, 4)} 年 ${+a.slice(4)} 月至 ${z.slice(0, 4)} 年 ${+z.slice(4)} 月，共 ${m.count.toLocaleString()} 筆`; }).catch(() => {});
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
